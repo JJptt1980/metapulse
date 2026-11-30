@@ -13,6 +13,7 @@ const API = 'https://www.googleapis.com/drive/v3/files';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 
 let tok = null, tokExp = 0, tc = null, fid = null, tmr = null;
+let quiet = null;   // 背景換新權杖時的等待者（不跳視窗、不重新合併）
 const listeners = new Set();
 let status = L.driveLinked ? 'Google Drive 已連結，連線中…' : '只存在這支手機';
 export const driveEmail = () => L.driveEmail || '';
@@ -45,8 +46,28 @@ async function findFile(name) {
 async function findId(name) { const f = await findFile(name); return f ? f.id : null; }
 
 /** 備份到 Drive */
-export async function pushRemote() {
-  if (!ready()) { emit('Google Drive 需要重新登入（點這裡）', 'need-auth'); return false; }
+/**
+ * Google 的權杖大約 1 小時就過期：先在背景無聲換一張新的（不跳視窗），
+ * 換不到（Google 要使用者自己按）才回傳 false
+ */
+function refreshToken() {
+  if (ready()) return Promise.resolve(true);
+  if (!L.driveLinked || !window.google || !google.accounts || !google.accounts.oauth2) return Promise.resolve(false);
+  if (quiet) return quiet.p;
+  let done;
+  const p = new Promise(r => { done = r; });
+  quiet = { p, done: ok => { clearTimeout(quiet && quiet.t); quiet = null; done(ok); } };
+  quiet.t = setTimeout(() => quiet && quiet.done(false), 15000);
+  try { connect(false); } catch (e) { quiet.done(false); }
+  return p;
+}
+
+/** 備份到 Drive（存不上去時記住「還有沒存的」，之後登入或切回來會自動補傳；資料一直都在手機裡） */
+export async function pushRemote(retry = true) {
+  if (!ready() && !(await refreshToken())) {
+    if (L.driveLinked && !L.drivePending) { L.drivePending = true; commitLocal(); }
+    emit('Google Drive 需要重新登入（點這裡）', 'need-auth'); return false;
+  }
   try {
     if (!fid) fid = await findId(FN);
     if (fid) { // 寫入前先合併雲端的版本，避免蓋掉另一台裝置的新記錄
@@ -69,10 +90,12 @@ export async function pushRemote() {
       const r = await gfetch(UPLOAD + '?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body });
       fid = (await r.json()).id;
     }
-    L.lastBackup = Date.now(); commitLocal();
+    L.lastBackup = Date.now(); L.drivePending = false; commitLocal();
     emit('已存到 Google Drive', 'pushed');
     return true;
   } catch (e) {
+    if (e.message === 'auth' && retry) return pushRemote(false);   // 權杖剛好過期：換新後再試一次
+    if (L.driveLinked && !L.drivePending) { L.drivePending = true; commitLocal(); }
     emit(e.message === 'auth' ? 'Google Drive 需要重新登入（點這裡）' : '存到 Google Drive 失敗，資料還在手機裡（點這裡重新登入）', 'push-failed');
     return false;
   }
@@ -96,8 +119,8 @@ async function pullAndMerge() {
   const localChanged = !sameData(merged, local), remoteChanged = !sameData(merged, remote);
   if (localChanged) { replaceState(merged, true); emit('已和 Google Drive 合併', 'pulled'); }
   if (remoteChanged) await pushRemote();
-  else if (!localChanged) { L.lastBackup = Date.now(); commitLocal(); emit('已存到 Google Drive', 'synced'); }
-  else { L.lastBackup = Date.now(); commitLocal(); }
+  else if (!localChanged) { L.lastBackup = Date.now(); L.drivePending = false; commitLocal(); emit('已存到 Google Drive', 'synced'); }
+  else { L.lastBackup = Date.now(); L.drivePending = false; commitLocal(); }
 }
 
 /** interactive：使用者按按鈕；chooseAccount：強制顯示帳號選擇畫面 */
@@ -106,14 +129,18 @@ export function connect(interactive, chooseAccount) {
   if (!tc) tc = google.accounts.oauth2.initTokenClient({
     client_id: GOOGLE_CLIENT_ID, scope: SCOPE,
     callback: async r => {
-      if (r.error || !r.access_token) { emit('Google 登入失敗（點這裡重試）', 'need-auth'); return; }
+      if (r.error || !r.access_token) {
+        if (quiet) { quiet.done(false); return; }
+        emit('Google 登入失敗（點這裡重試）', 'need-auth'); return;
+      }
       tok = r.access_token; tokExp = Date.now() + (r.expires_in || 3600) * 1000;
+      if (quiet) { quiet.done(true); return; }   // 背景換新：拿到就好，由呼叫的地方接著存
       L.driveLinked = true; commitLocal();
       await fetchAccount();
       try { await pullAndMerge(); } catch (e) { emit('和 Google Drive 同步失敗，資料還在手機裡（點這裡重新登入）', 'push-failed'); }
       emit(null, 'linked');
     },
-    error_callback: () => emit('Google Drive 需要重新登入（點這裡）', 'need-auth'),
+    error_callback: () => { if (quiet) { quiet.done(false); return; } emit('Google Drive 需要重新登入（點這裡）', 'need-auth'); },
   });
   const opt = { prompt: !interactive ? 'none' : (chooseAccount || !L.driveEmail ? 'select_account' : '') };
   if (L.driveEmail && !chooseAccount) opt.hint = L.driveEmail;
@@ -169,4 +196,10 @@ export function initDrive() {
     else emit('Google 登入載入失敗，資料還在手機裡', 'error');
   };
   tryConnect();
+  /* 從背景切回來：有沒存上去的、或權杖快過期，就在背景補傳（換權杖不跳視窗） */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !L.driveLinked) return;
+    if (L.drivePending || !ready()) schedPush();
+  });
 }
+export const pending = () => !!L.drivePending;

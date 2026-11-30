@@ -9,7 +9,7 @@ import { renderLog } from './ui/log.js';
 import { renderCharts } from './ui/charts.js';
 import { L, S } from './state.js';
 import { h, toast } from './ui/common.js';
-import { initDrive, onDrive, driveStatus, connect, linked, ready } from './drive.js';
+import { initDrive, onDrive, driveStatus, connect, linked, ready, pending } from './drive.js';
 import { scheduleSoon } from './notify.js';
 import { preloadSounds } from './sounds.js';
 import { updateWidgetSoon } from './widget.js';
@@ -71,8 +71,8 @@ const syncEl = $('sync');
 const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 /** 標題列空間小：疊成兩行小字（第一行狀態、第二行時間或補充） */
 const shortSync = t => /連線中/.test(t) ? ['☁ 連線中…', ''] : /同步中/.test(t) ? ['☁ 同步中…', '']
-  : /^已存到|^已和/.test(t) ? ['☁ 已同步', hhmm()] : /重新登入|登入失敗/.test(t) ? ['☁ 要登入', '點這裡']
-  : /同步失敗/.test(t) ? ['☁ 同步失敗', '資料在手機'] : /準備好|載入失敗/.test(t) ? ['☁ 未登入', ''] : [t, ''];
+  : /^已存到|^已和/.test(t) ? ['☁ 已同步', hhmm()] : /重新登入|登入失敗/.test(t) ? ['☁ 未備份', '點我登入']
+  : /同步失敗|存到 Google Drive 失敗/.test(t) ? ['☁ 未備份', '在手機裡'] : /準備好|載入失敗/.test(t) ? ['☁ 未登入', ''] : [t, ''];
 const drawSync = t => {
   const [a, b] = shortSync(t);
   syncEl.textContent = '';
@@ -86,6 +86,7 @@ onDrive((t, ev) => {
   if (ev === 'pushed') toast('✓ 已存到 Google Drive');
   if (ev === 'push-failed') toast('✗ 存到雲端失敗，資料還在手機裡', true);
   if (ev === 'pulled') toast('已從 Google Drive 載入');
+  if (ev === 'need-auth' && pending()) askBackupSoon();   // 背景換權杖也失敗、真的有沒存的，才問要不要登入
   if ((ev === 'pushed' || ev === 'synced') && tab === 'today' && !sheetOpen()) renderToday($('p-today')); // 備份提醒消失
 });
 
@@ -93,11 +94,11 @@ onDrive((t, ev) => {
 let askTmr = null;
 function askBackupSoon() { clearTimeout(askTmr); askTmr = setTimeout(askBackup, 700); }
 function askBackup() {
-  if (L.askBackup === false || (linked() && ready())) return;
+  if (L.askBackup === false || (linked() && (ready() || !pending()))) return;   // 已連結：先讓背景換權杖，換不到才問
   if (!S.entries.length && !S.meals.length) return;
   const el = $('bk-ask');
   el.textContent = '';
-  el.append(h('div', { style: { fontWeight: 600 } }, linked() ? '記錄改好了，但 Google Drive 要重新登入才能存檔。要現在登入嗎？' : '記錄改好了。要存一份到 Google Drive（雲端硬碟）嗎？'),
+  el.append(h('div', { style: { fontWeight: 600 } }, linked() ? '記錄已存在手機。Google Drive 要重新登入，登入後會自動補傳。要現在登入嗎？' : '記錄改好了。要存一份到 Google Drive（雲端硬碟）嗎？'),
     h('div.grid2', { style: { marginTop: '10px' } },
       h('button.pri', { type: 'button', onclick: () => { el.style.display = 'none'; connect(true); } }, linked() ? '重新登入並存檔' : '連線並存檔'),
       h('button.ghost', { type: 'button', onclick: () => { el.style.display = 'none'; } }, '先不要')));

@@ -203,3 +203,6 @@ export function initDrive() {
   });
 }
 export const pending = () => !!L.drivePending;
+
+/** 測試用：假裝權杖已過期（實機驗證「過 1 小時再存檔會不會跳登入」，不動資料） */
+export function expireForTest() { tokExp = 0; }

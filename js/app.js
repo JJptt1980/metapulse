@@ -118,7 +118,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* 版本檢查：比對線上 index.html 的 APP_VERSION。標題右邊的小標籤常駐：
- * 最新＝灰色「✓ 最新」；有新版＝橘色閃爍「更新 vX」。點一下就檢查，有新版直接更新。
+ * 最新＝灰色「✓ 最新」；有新版＝橘色閃爍「↻ 更新」（標題列放不下版本號）。點一下就檢查，有新版直接更新。
  * 打開時、從背景切回來時、開著每 10 分鐘各檢查一次（APK 切回來不會重新載入，只檢查一次會看不到） */
 let newVer = null;
 const reload = () => location.replace(location.pathname + '?v=' + Date.now());
@@ -129,7 +129,7 @@ async function checkUpdate() {
     const r = await fetch(u.href + '?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return null;
     const m = (await r.text()).match(/APP_VERSION\s*=\s*'(\d+\.\d+\.\d+)'/);
-    if (m && m[1] !== APP_VERSION) { newVer = m[1]; $('upd').textContent = '更新 v' + m[1]; $('upd').classList.remove('ok'); }
+    if (m && m[1] !== APP_VERSION) { newVer = m[1]; $('upd').textContent = '↻ 更新'; $('upd').title = 'v' + m[1]; $('upd').classList.remove('ok'); }
     return m ? m[1] : null;
   } catch (e) { return null; }   // 離線時略過
 }

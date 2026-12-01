@@ -184,6 +184,47 @@ export function chartSpecs(pal, range = 'all', bpv = 'all') {
       },
     });
   }
+  // 劑量對照：底層深色長條＝每次注射劑量（左軸），上面疊一個身體指標（右軸，下拉選單換；記在 L.chartDoseVs）
+  if (dsAll.length) {
+    const lm = e => (e.wt > 0 && e.fat > 0 ? e.wt * (1 - e.fat / 100) : 0);
+    const VS = [['wt', '體重', 'kg', e => e.wt, 1], ['lean', '淨體重', 'kg', lm, 1], ['bmi', 'BMI', '', e => (H && e.wt > 0 ? e.wt / (H / 100) ** 2 : 0), 1],
+      ['fat', '體脂率', '%', e => e.fat, 1], ['mus', '骨骼肌率', '%', e => e.mus, 1], ['vis', '內臟脂肪', '級', e => e.vis, 0],
+      ['bage', '身體年齡', '歲', e => e.bage, 0], ['bmr', '基礎代謝', '大卡', e => e.bmr, 0],
+      ['sys', '收縮壓', 'mmHg', e => e.sys, 0], ['dia', '舒張壓', 'mmHg', e => e.dia, 0], ['pul', '脈搏', '次/分', e => e.pul, 0]]
+      .filter(v => all.some(e => v[3](e) > 0));
+    if (VS.length) {
+      const v = VS.find(x => x[0] === L.chartDoseVs) || VS[0];
+      const [, vl, vu, vf, vd] = v;
+      const a = Math.max(dn(dsAll[0].date), cut ? dn(cut) : -1e9), b = dn(today);
+      const dts = []; for (let i = a; i <= b; i++) dts.push(fromDn(i));
+      const dm = {}; dsAll.forEach(e => { dm[e.date] = (dm[e.date] || 0) + e.dose; });
+      const vm = dayAvg(all, vf), vAll = allAvg(vf);
+      const line = v[0] === 'wt' ? wTrend(dts) : ma7(vAll, dts, vd);
+      const dark = fade(tx, 0.32), vc = v[0] === 'wt' ? wc : c4;
+      const useOb = L.chartDoseL === 'ob';   // 左邊：注射劑量（長條）或預估體內藥量（線）
+      const obv = dts.map(d => +onBoard(all, dn(d), HL).toFixed(2));
+      const left = useOb
+        ? { type: 'line', label: '預估體內藥量 (mg)', data: obv, borderColor: fade(tx, 0.35), backgroundColor: fade(tx, 0.08), fill: true, borderWidth: 1.5, pointRadius: 0, tension: 0.3, yAxisID: 'y', order: 3 }
+        : { type: 'bar', label: '注射劑量 (mg)', data: dts.map(d => dm[d] || null), backgroundColor: dark, borderColor: dark, yAxisID: 'y', order: 3, barPercentage: 1, categoryPercentage: 1, maxBarThickness: 10 };
+      const unit = vu ? ' (' + vu + ')' : '';
+      sp.push({
+        id: 'dv', title: '劑量對照', dates: dts, vs: { opts: VS.map(x => [x[0], x[1]]), key: v[0], left: useOb ? 'ob' : 'dose' },
+        sub: (useOb ? '體內藥量' : '注射劑量') + ' vs ' + vl,
+        note: (useOb ? '深色區塊是用半衰期粗略算的預估體內藥量（左邊刻度，只用來看變化），' : '深色長條是每次注射的劑量（左邊刻度），') + '點和線是你選的身體數字（右邊刻度；點是每天的數值，線是' + (v[0] === 'wt' ? '趨勢體重' : ' 7 天平均') + '）。只是把兩個數字放在一起看變化，不能證明是哪個造成的：飲食、運動、睡眠、水分都會影響。',
+        extra: i => { const d = dts[i], x = []; if (dm[d]) x.push('注射 ' + dm[d] + ' mg'); if (useOb) x.push('體內約 ' + obv[i] + ' mg'); if (vm[d] != null) x.push(vl + ' ' + vm[d].toFixed(vd) + (vu ? ' ' + vu : '')); return x.length ? x : NONE; },
+        cfg: {
+          data: { labels: dts.map(md), datasets: [
+            left,
+            Object.assign(dots(vl + unit, on(vm, dts, vd), vc), { type: 'line', yAxisID: 'y1', order: 2 }),
+            Object.assign(trend(vl + (v[0] === 'wt' ? '趨勢' : ' 7 天平均'), line, vc), { type: 'line', yAxisID: 'y1', order: 1 })] },
+          options: { maintainAspectRatio: false, plugins: { legend: leg() }, scales: {
+            x: { grid: grid(), ticks: { maxTicksLimit: 6, maxRotation: 0, autoSkip: true } },
+            y: { position: 'left', grid: { display: false }, beginAtZero: true, grace: '8%', title: { display: true, text: 'mg', color: mu } },
+            y1: { position: 'right', grid: grid(), grace: '8%', title: { display: true, text: vu || vl, color: mu } } } },
+        },
+      });
+    }
+  }
   if (bs.length) {
     const days = {}; bs.forEach(e => { (days[e.date] = days[e.date] || []).push(e); });
     const dl = span(Object.keys(days).sort());
@@ -539,7 +580,7 @@ function aiCard(range, bpv) {
 }
 
 /** 圖表順序：身體變化 → 用藥 → 斷食與飲食 → 血壓（飲食・運動・用藥、長期攝取指數另外排在斷食後面） */
-const ORDER = ['w', 'bmi', 'lean', 'bc', 'bm', 'd', 'fast', 'food', 'bp'];
+const ORDER = ['w', 'bmi', 'lean', 'bc', 'bm', 'd', 'dv', 'fast', 'food', 'bp'];
 const byOrder = list => list.map((x, i) => [x, i]).sort((a, b) => {
   const ia = ORDER.indexOf(a[0].id), ib = ORDER.indexOf(b[0].id);
   return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a[1] - b[1];
@@ -612,6 +653,16 @@ async function drawCharts(root) {
     addHover(sp, pal);
     const cv = h('canvas', { style: { touchAction: 'pan-y' } });
     const body = [];
+    if (sp.vs) {   // 左：注射劑量／體內藥量；右：身體數字
+      const st = { width: '100%', minWidth: 0, padding: '8px 10px' };
+      const lsel = h('select', { 'aria-label': '左邊顯示', style: st, onchange: () => { L.chartDoseL = lsel.value; commitLocal(); renderCharts(root, true); } },
+        h('option', { value: 'dose' }, '左軸：注射劑量'), h('option', { value: 'ob' }, '左軸：體內藥量'));
+      lsel.value = sp.vs.left;
+      const sel = h('select', { 'aria-label': '對照的身體數字', style: st, onchange: () => { L.chartDoseVs = sel.value; commitLocal(); renderCharts(root, true); } },
+        ...sp.vs.opts.map(([k, t]) => h('option', { value: k }, '右軸：' + t)));
+      sel.value = sp.vs.key;
+      body.push(h('div.grid2', { style: { marginTop: '10px', marginBottom: '6px', gap: '8px' } }, lsel, sel));
+    }
     if (sp.id === 'bp') body.push(h('div', { style: { margin: '10px 0 4px' } }, pills([['all', '全部'], ['day', '每日'], ['ampm', '早晚']], bpv, v => { L.chartBp = v; commitLocal(); renderCharts(root, true); })));
     const cvs = (sp.parts || [{ cfg: sp.cfg }]).map((pt, i) => {
       const c0 = i === 0 && !sp.parts ? cv : h('canvas', { style: { touchAction: 'pan-y' } });

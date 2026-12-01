@@ -99,7 +99,16 @@ export function chartSpecs(pal, range = 'all', bpv = 'all') {
   if (wAxis.length) {
     sp.push({
       id: 'w', title: '體重', dates: wAxis, note: '點是每天量的體重（水分、鹽分會讓它一天差 1～2 kg）；實線是趨勢體重：每天只往新的體重移 10%，一天多 1 kg 水分只讓趨勢動 0.1 kg。看有沒有變瘦請看實線。',
-      sub: (() => { const mxW = Math.max(...Object.values(allAvg(e => e.wt))); const lost = mxW - lastW; return [lost >= 0.5 ? '最高 ' + mxW.toFixed(1) + ' → ' + lastW.toFixed(1) + '・已瘦 ' + lost.toFixed(1) + ' kg' : '', TW > 0 && lastW ? (lastW > TW ? '還差 ' + (lastW - TW).toFixed(1) : '已達目標') : ''].filter(Boolean).join('・'); })(),
+      // 跟著上面的「範圍」：這段期間最高的那天 → 最近一次，瘦了幾 kg（切換範圍數字跟著變）
+      sub: (() => {
+        const peak = wAxis.filter(d => wd[d] != null).reduce((a, d) => (a == null || wd[d] > wd[a] ? d : a), null);
+        const lastD = wAxis[wAxis.length - 1], lost = wd[peak] - lastW;
+        const lbl = (range === 'all' ? '' : range + '天') + '最高 ' + wd[peak].toFixed(1) + '（' + md(peak) + '）';
+        const now = lastD === today ? '今天 ' : md(lastD) + ' ';
+        const goal = TW > 0 && lastW ? (lastW > TW ? '離目標 ' + (lastW - TW).toFixed(1) + ' kg' : '已達目標') : '';
+        if (peak === lastD) return [lbl + '・就是最近一次', goal].filter(Boolean).join('・');
+        return lbl + ' → ' + now + lastW.toFixed(1) + '\n' + [lost >= 0.05 ? '瘦了 ' + lost.toFixed(1) + ' kg' : '跟最高差不多', goal].filter(Boolean).join('・');   // 兩行：一行放不下
+      })(),
       extra: i => { const d = wAxis[i]; if (wd[d] == null) return NONE; const x = []; if (H) x.push('BMI ' + (wd[d] / m2).toFixed(1)); const ts = ws.filter(e => e.date === d && e.time).map(e => e.time); if (ts.length) x.push('時間 ' + ts.join('、')); return x; },
       cfg: {
         type: 'line', data: { labels: wAxis.map(md), datasets: [dots('每天', on(wd, wAxis), wc), trend('趨勢', wTrend(wAxis), wc)].concat(showTW ? [{ label: '目標 ' + TW + ' kg', data: wAxis.map(() => TW), borderColor: mu, backgroundColor: mu, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0 }] : []) },
@@ -374,7 +383,7 @@ async function exportCharts(range, bpv) {
   else notes.push('長期攝取指數：資料累積中（有效記錄 ' + lts.lt.validDays + '／21 天）。');
   if (lsm) { notes.push(lsm.line + '。' + lsm.levelText); if (lsm.lost) notes.push(lsm.lost); }
   else if (S.entries.some(e => e.wt > 0 && e.fat > 0)) { const lt0 = leanStatus(); notes.push('淨體重：資料累積中（要比較兩段 28 天的平均）' + (lt0.readyIn ? '，約 ' + lt0.readyIn + ' 天後有判讀' : '') + '。'); }
-  if (fsp && fsp.sub) notes.push('斷食：' + fsp.sub + '。');
+  if (fsp && fsp.sub) notes.push('斷食：' + fsp.sub.replace('\n', '・') + '。');
   const slots = specs.length + 1;
   const cols = 2, rows = Math.ceil(slots / cols);
   const CW = 1100, CH = 520, PAD = 40, HEAD = 170, TIT = 64;
@@ -399,7 +408,7 @@ async function exportCharts(range, bpv) {
     specs.forEach((sp, i) => {
       const x = PAD + (i % cols) * (CW + PAD), y = HEAD + Math.floor(i / cols) * (TIT + CH + PAD);
       g.fillStyle = LIGHT.tx; g.font = 'bold 32px ' + font; g.fillText(sp.title, x, y + 36);
-      if (sp.sub) { const tw = g.measureText(sp.title).width; g.fillStyle = LIGHT.mu; g.font = '26px ' + font; g.fillText('　' + sp.sub, x + tw, y + 36); }
+      if (sp.sub) { const tw = g.measureText(sp.title).width; g.fillStyle = LIGHT.mu; g.font = '26px ' + font; g.fillText('　' + sp.sub.replace('\n', '・'), x + tw, y + 36); }
       try {
         const parts = sp.parts || [{ cfg: sp.cfg }], ph = Math.floor(CH / parts.length);
         parts.forEach((pt, k) => {
@@ -615,7 +624,7 @@ async function drawCharts(root) {
     const inner = sp.group === 'more';
     let head = inner ? h('b', sp.title) : h('h2', { style: { margin: 0 } }, sp.title);
     if (sp.id === 'lean') { const lp = leanParts(); head = h('div.grow', head, lp.sum); body.push(h('div', { style: { marginTop: '10px' } }, lp.body)); }
-    else if (sp.sub) head = h('div.grow', head, h('div.mu.small.one', { style: { marginTop: '2px' } }, sp.sub));
+    else if (sp.sub) head = h('div.grow', head, h('div', ...sp.sub.split('\n').map(t => h('div.mu.small.one', t))));   // 可能兩行（體重）
     const d = fold('chart-' + sp.id, head, body, { open: !!OPEN_DEFAULT[sp.id] });
     d.dataset.chart = 1;
     let chart = null;

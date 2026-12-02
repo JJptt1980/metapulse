@@ -10,6 +10,7 @@ import { normalizeState } from '../storage.js';
 import { parseSyncBackup, previewImport, applyImport } from '../migrate.js';
 import { healthPart } from './health.js';
 import { omronPart } from './omron.js';
+import { relayPart } from './relay.js';
 
 const ago = t => { if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '剛剛' : m < 60 ? m + ' 分鐘前' : m < 1440 ? Math.round(m / 60) + ' 小時前' : Math.round(m / 1440) + ' 天前'; };
 const fmtAt = t => new Date(t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -236,7 +237,7 @@ export function syncCard() {
 
   /** 小格：標題＋一行狀態，點了才展開 */
   const part = (key, title, st, kids) => fold(key, h('span.small.grow', { style: { padding: '5px 0' } }, h('b', title), st ? h('span.mu', { style: { fontWeight: 400 } }, '　', st) : null), [h('div', { style: { marginTop: '8px' } }, ...kids)]);
-  const hc = healthPart(), om = omronPart();
+  const hc = healthPart(), om = omronPart(), rl = relayPart();
   const body = [
     h('div.small.one.mu', { style: { marginTop: '-4px' } }, acct), main,
     part('sync-drive', 'Google Drive', driveSum, [
@@ -244,6 +245,7 @@ export function syncCard() {
       h('div.grid2', { style: { marginTop: '8px' } }, check, fromDrive), outCheck, outDrive,
       tip('Google Drive（雲端硬碟）：MetaPulse 的存檔放在一個看不到的專用資料夾，只有這個 app 能讀寫，別人（包括作者）都看不到。手機和雲端的存檔會合併在一起，同一筆記錄以最後修改的為準，不會整份互相蓋掉。', h('br'),
         '同步版：你之前用的「注射與體重記錄 同步版」app。「匯入同步版」會把它存在 Google Drive 的記錄搬過來；只會讀取，不會改動同步版，可以重複按，不會重複加入。')]),
+    part('sync-relay', '備案同步', rl.sum, rl.body),
     part('sync-hc', 'Health Connect', hc.sum, hc.body),
     part('sync-omron', 'Omron 檔案', om.sum, om.body),
     part('sync-text', '文字或檔案備份', '產生、還原', [

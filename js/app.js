@@ -15,6 +15,7 @@ import { preloadSounds } from './sounds.js';
 import { updateWidgetSoon } from './widget.js';
 import { isNative, capPlugin } from './health.js';
 import { autoHealth } from './ui/health.js';
+import { initRelay } from './relay.js';
 if (isNative()) document.documentElement.classList.add('native');   // 保險：頁面開頭沒偵測到 app 時補上（狀態列留白）
 
 const APP_VERSION = window.APP_VERSION;
@@ -147,6 +148,7 @@ setInterval(checkUpdate, 10 * 60000);
 
 show('today');
 initDrive();
+initRelay();   // Drive 送不到時的備案同步（設定裡開啟才會動）
 scheduleSoon();
 preloadSounds();
 updateWidgetSoon();

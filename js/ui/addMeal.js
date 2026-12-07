@@ -273,14 +273,17 @@ export function openAddMeal(o = {}) {
       if (!items.length) return;
       const at = (whenSet ? when : new Date()).toISOString();
       if (wasPending) return save({ at, pending: true });   // 改「先存」那一餐：還是先存，等你按「結束斷食」
-      if (editing) return save({ at });
       const t = new Date(at).getTime(), fi = fastInfo();
+      // 這一餐的時間落在進行中的斷食裡（忘了按結束斷食）：斷食自動在這一餐的時間結束（使用者要的）
+      const inFast = fi.fasting && t >= fi.start && t <= Date.now() + 60000;
+      if (editing) return save({ at, autoEnd: inFast });
       if (Math.abs(Date.now() - t) < 10 * 60000) return showChoice(at, false);        // 現在：問現在吃還是先存
-      if (fi.fasting && t >= fi.start) return showChoice(at, true);                  // 補記斷食中的一餐
+      if (inFast) return save({ at, autoEnd: true });                                 // 補記斷食中的一餐
+      if (fi.fasting && t >= fi.start) return showChoice(at, true);                  // 預計之後吃
       save({ at });
     };
 
-    function save({ at, pending = false, eatNow = false }) {
+    function save({ at, pending = false, eatNow = false, autoEnd = false }) {
       const group = editing ? o.group : uid('g');
       if (editing) S.meals = S.meals.filter(m => m.group !== o.group);
       items.forEach((it, i) => {
@@ -297,13 +300,14 @@ export function openAddMeal(o = {}) {
       });
       // 只有選了「現在吃，結束斷食」才結束斷食（記下是這一餐結束的，刪掉這一餐時會接回來）；其他情況都不動斷食
       if (eatNow) { closeFastsForMeal(S.fasts, at, group); eatPending(S.meals, S.fasts, at); }   // 之前先存的也一起算這一刻吃的
+      else if (autoEnd) closeFastsForMeal(S.fasts, at, group);   // 補記的一餐：斷食算到這一餐（刪掉這一餐會接回來）
       S.meals.sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0);
       const ok = commit();
       closeSheet();
       if (ok) requestAdvice(group);
       const pts = fmtPts(items.reduce((a, it) => a + itemTotals(it).points, 0));
       toast(!ok ? '儲存失敗：手機空間不夠' : pending ? '已先存，預計 ' + fmtAt(new Date(at)) + ' 吃；要吃時按「結束斷食」'
-        : editing ? '已更新這一餐' : '已加入，' + pts + ' 點', !ok);
+        : (editing ? '已更新這一餐' : '已加入，' + pts + ' 點') + (autoEnd ? '；斷食自動在 ' + fmtAt(new Date(at)) + ' 結束' : ''), !ok);
       if (ok && eatNow) gears();   // 跟「結束斷食」按鈕一樣的特效和音效
     }
 

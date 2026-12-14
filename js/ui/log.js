@@ -91,19 +91,19 @@ export function openEntry(o = {}) {
 
 /* ---------- 儀器卡：收起時一行重點，右邊「＋」直接記錄 ---------- */
 function addBtn(type, label) {
-  return h('button.link.small', { type: 'button', style: { whiteSpace: 'nowrap', flexShrink: 0 }, onclick: ev => { ev.preventDefault(); ev.stopPropagation(); openEntry({ type }); } }, icon('plus'), ' ' + label);
+  return h('button.link.small', { type: 'button', style: { whiteSpace: 'nowrap', flexShrink: 0, minWidth: '44px', minHeight: '44px' }, onclick: ev => { ev.preventDefault(); ev.stopPropagation(); openEntry({ type }); } }, icon('plus'), ' ' + label);
 }
 /** 卡片標題列：標題＋一行摘要＋按鈕；body 為展開內容（沒有就不收合） */
 function deviceCard(key, title, summary, btn, body, { force = false, accent = false } = {}) {
   const head = h('div.row.grow', h('div.grow', h('h2', { style: { margin: 0 } }, title), h('div.small.num.one', { style: { marginTop: '2px', color: accent ? 'var(--ac-tx)' : '', fontWeight: accent ? 650 : 400 } }, summary)), btn);
   const card = h('div.card', accent ? { style: { borderColor: 'var(--ac)' } } : null);
-  card.append(body ? fold(key, head, [body], { open: false, force }) : head);
+  card.append(body ? fold(key, head, [body], { open: false, force, cls: 'dev' }) : head);   // 點整行展開；右邊只有「＋ 記錄」（不另放箭頭）
   return card;
 }
 
 function scaleCard(es) {
   const w = lastOf(es, x => x.wt > 0);
-  if (!w && !lastOf(es, TYPES.bc)) return deviceCard('dev-scale', '體重計', '還沒有記錄', addBtn('wt', '記錄'));
+  if (!w && !lastOf(es, TYPES.bc)) return deviceCard('dev-scale', '體重計', '還沒記過，點 ＋ 記第一筆', addBtn('wt', '記錄'));
   const b = w ? bmi(w.wt, S.profile.height) : null;
   const tw = +S.profile.targetWeight;
 
@@ -117,7 +117,7 @@ function scaleCard(es) {
   }
   const lm = lastOf(es, y => y.wt > 0 && y.fat > 0);
   if (lm) more.push(stat('淨體重 · ' + md(lm.date), r1(leanMass(lm)), 'kg'));
-  const summary = (w ? w.wt + ' kg' : '–') + (lost >= 0.5 ? '・已瘦 ' + r1(lost) + ' kg' : '') + (w && tw ? (w.wt > tw ? '・差 ' + r1(w.wt - tw) : '・已達目標') : '') + (b ? '・BMI ' + r1(b.value) : '');
+  const summary = (w ? w.wt + ' kg' : '–') + (lost >= 0.5 ? '・已瘦 ' + r1(lost) + ' kg' : '') + (w && tw ? (w.wt > tw ? '・離目標 ' + r1(w.wt - tw) + ' kg' : '・已達目標') : '') + (b ? '・BMI ' + r1(b.value) : '');
   const lsum = leanSummary(leanStatus());
   const body = h('div', { style: { marginTop: '10px' } }, h('div.grid3', { style: { rowGap: '12px' } }, ...more),
     mx && lost >= 0.5 ? h('div.small.num.one', { style: { marginTop: '8px' } }, '最高 ' + mx.wt + '（' + md(mx.date) + '）→ 現在 ' + w.wt + '・已瘦 ' + r1(lost) + ' kg') : null,
@@ -129,7 +129,7 @@ function scaleCard(es) {
 
 function bpCard(es) {
   const x = lastOf(es, y => y.sys > 0 && y.dia > 0) || lastOf(es, y => y.pul > 0);
-  if (!x) return deviceCard('dev-bp', '血壓計', '還沒有記錄', addBtn('bp', '記錄'));
+  if (!x) return deviceCard('dev-bp', '血壓計', '還沒記過，點 ＋ 記第一筆', addBtn('bp', '記錄'));
   const summary = (x.sys > 0 ? x.sys + '/' + x.dia + ' mmHg' : '') + (x.pul > 0 ? '・脈搏 ' + x.pul : '') + '・' + when(x);
   return deviceCard('dev-bp', '血壓計', summary, addBtn('bp', '記錄'));
 }
@@ -140,7 +140,7 @@ export function doseCard(compact) {
   const ds = es.filter(TYPES.dose);
   const today = localDate(new Date());
   const nd = nextDose(es, today);
-  if (!nd) return compact ? null : deviceCard('dose-card', '注射', '還沒有注射記錄', addBtn('dose', '記錄'));
+  if (!nd) return compact ? null : deviceCard('dose-card', '注射', '還沒記過，點 ＋ 記第一筆', addBtn('dose', '記錄'));
   const due = nd.left <= 1;
   const leftTxt = nd.left > 0 ? '還有 ' + nd.left + ' 天' : nd.left === 0 ? '就是今天' : '已逾期 ' + (-nd.left) + ' 天';
   const line = '下次注射：' + md(nd.due) + '（週' + wdOf(nd.due) + '，' + leftTxt + '）・' + nd.site;

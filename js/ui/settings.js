@@ -159,7 +159,7 @@ function profileCard() {
 /* ---------- AI ---------- */
 function aiCard() {
   const sumEl = sumLine();
-  const drawSumAI = () => { sumEl.textContent = L.geminiKey ? (L.geminiModel || '未選模型') + '・已設定金鑰' : '還沒設定 API 金鑰'; };
+  const drawSumAI = () => { sumEl.textContent = L.geminiKey ? (L.geminiModel || '未選模型') + '・已設定金鑰' : '還沒設定 AI 金鑰・點此設定'; };
   const key = h('input', { type: 'password', value: L.geminiKey, placeholder: '貼上 AI 金鑰（AIza 開頭的一串英數字）', autocomplete: 'off', spellcheck: false });
   key.oninput = () => { L.geminiKey = key.value.trim(); commitLocal(); drawSumAI(); };
   const eye = h('button.ghost', { type: 'button', 'aria-label': '顯示或隱藏', onclick: () => { key.type = key.type === 'password' ? 'text' : 'password'; } }, icon('eye'));
@@ -179,7 +179,7 @@ function aiCard() {
       if (sel.value === '__custom') { custom.style.display = ''; custom.value = ''; custom.focus(); return; }
       custom.style.display = 'none'; L.geminiModel = sel.value; commitLocal(); drawSumAI();
     };
-    const fetchBtn = h('button.ghost', { type: 'button', style: { whiteSpace: 'nowrap' } }, '取得清單');
+    const fetchBtn = h('button.ghost.full', { type: 'button', style: { marginTop: '8px', minHeight: '44px' } }, '取得可用模型');
     fetchBtn.onclick = async () => {
       fetchBtn.disabled = true; modelMsg.textContent = '查詢中…';
       try {
@@ -189,7 +189,7 @@ function aiCard() {
         modelMsg.textContent = '已取得 ' + ms.length + ' 個可用模型。';
       } catch (e) { fetchBtn.disabled = false; modelMsg.textContent = '查詢失敗：' + (e.message || e); }
     };
-    modelBox.append(h('div.row', h('div.grow', sel), fetchBtn), custom);
+    modelBox.append(sel, custom, fetchBtn);   // 上下各一行，名稱不會被切掉
   };
   drawModels();
   const modelTip = tip('AI 模型就是 Google 提供的不同 AI 版本，有的快、有的準。清單是內建的，按「取得可用模型」可以查你的帳號實際能用哪些。');
@@ -212,7 +212,7 @@ function aiCard() {
     } catch (e) { out.textContent = ''; out.append(h('div.notice', '✗ ' + (e.message || e))); }
     test.disabled = false;
   };
-  const teach = h('button.ghost.one', { type: 'button', onclick: askAiForKey }, '讓 ' + aiName() + ' 教我');
+  const teach = h('button.ghost.one', { type: 'button', style: { minHeight: '44px' }, onclick: askAiForKey }, '讓 ' + aiName() + ' 教我');
   drawSumAI();
   return section('ai', 'AI 辨識食物', sumEl, [
     h('label', { style: { marginTop: 0 } }, 'API 金鑰'), h('div.row', h('div.grow', key), eye),
@@ -222,9 +222,9 @@ function aiCard() {
     fold('ai-adv', h('span.small.mu', '進階設定'), [h('label', '連線方式（通常不用改）'), api]),
     test, out,
     h('label', '預設 AI（回診報告、教學用）'), aiSelect(() => { teach.textContent = '讓 ' + aiName() + ' 教我'; }),
-    h('div.grid2', { style: { marginTop: '10px' } },
-      h('button.ghost.one', { type: 'button', onclick: () => { location.href = 'apikey.html'; } }, '申請說明頁'), teach),
-    tip('API 金鑰是使用 Google AI 的通行碼，像密碼一樣不要給別人。它只存在這支手機，不會放進存檔。照片和文字會直接從你的手機送到 Google 辨識。金鑰可以到 Google AI Studio 免費申請。測試連線會請 AI 估算「一顆水煮蛋」。「讓 AI 教我」會複製一段提示詞並打開你選的預設 AI，貼上送出後它會一步一步教你。預設 AI 也是圖表頁「傳給 AI」要送去的地方。「速度優先」會讓 AI 少想一點，照片也縮小成 512 像素再送出，回得比較快。')], !L.geminiKey);
+    h('div', { style: { display: 'grid', gap: '8px', marginTop: '10px', paddingBottom: '24px' } },   // 一顆一行；底部留白，不被分頁列蓋住
+      h('button.ghost.one', { type: 'button', style: { minHeight: '44px' }, onclick: () => { location.href = 'apikey.html'; } }, '申請說明頁'), teach),
+    tip('API 金鑰是使用 Google AI 的通行碼，像密碼一樣不要給別人。它只存在這支手機，不會放進存檔。照片和文字會直接從你的手機送到 Google 辨識。金鑰可以到 Google AI Studio 免費申請。測試連線會請 AI 估算「一顆水煮蛋」。「讓 AI 教我」會複製一段提示詞並打開你選的預設 AI，貼上送出後它會一步一步教你。預設 AI 也是圖表頁「傳給 AI」要送去的地方。「速度優先」會讓 AI 少想一點，照片也縮小成 512 像素再送出，回得比較快。')]);   // 預設收起（評審團建議）；摘要寫「點此設定」
 }
 
 /* ---------- 外觀與資料 ---------- */

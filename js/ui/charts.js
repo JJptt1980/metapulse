@@ -76,7 +76,8 @@ export function chartSpecs(pal, range = 'all', bpv = 'all') {
   const leg = () => ({ labels: { color: tx, boxWidth: 12, usePointStyle: true, pointStyleWidth: 18,
     generateLabels: chart => Chart.defaults.plugins.legend.labels.generateLabels(chart).map(it => {
       const ds = chart.data.datasets[it.datasetIndex] || {}, dashed = ds.borderDash && ds.borderDash.length;
-      return Object.assign(it, dashed ? { pointStyle: 'line', lineDash: [4, 3], lineWidth: 3 } : { pointStyle: 'rect', lineDash: [] }, ds.legendColor ? { fillStyle: ds.legendColor, strokeStyle: ds.legendColor } : {});
+      const dot = ds.showLine === false;   // 每天的點：圖例畫淡色空心圓，和實心的趨勢線分得開
+      return Object.assign(it, dashed ? { pointStyle: 'line', lineDash: [4, 3], lineWidth: 3 } : dot ? { pointStyle: 'circle', lineDash: [], fillStyle: 'transparent', lineWidth: 1.5 } : { pointStyle: 'rect', lineDash: [] }, ds.legendColor ? { fillStyle: ds.legendColor, strokeStyle: ds.legendColor } : {});
     }) } });
   const ln3 = (label, data, color, extra) => Object.assign({ label, data, borderColor: color, backgroundColor: color, tension: 0.25, pointRadius: data.length > 80 ? 1.5 : 3, spanGaps: true }, extra || {});
   // 橫軸照實際天數排：從第一天到最後一天每天一格，沒量的日子留空（線直接連過去）
@@ -112,7 +113,7 @@ export function chartSpecs(pal, range = 'all', bpv = 'all') {
       extra: i => { const d = wAxis[i]; if (wd[d] == null) return NONE; const x = []; if (H) x.push('BMI ' + (wd[d] / m2).toFixed(1)); const ts = ws.filter(e => e.date === d && e.time).map(e => e.time); if (ts.length) x.push('時間 ' + ts.join('、')); return x; },
       cfg: {
         type: 'line', data: { labels: wAxis.map(md), datasets: [dots('每天', on(wd, wAxis), wc), trend('趨勢', wTrend(wAxis), wc)].concat(showTW ? [{ label: '目標 ' + TW + ' kg', data: wAxis.map(() => TW), borderColor: mu, backgroundColor: mu, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0 }] : []) },
-        options: { maintainAspectRatio: false, plugins: { legend: leg() }, scales: { x: { grid: grid(), ticks: tk() }, y: { grid: grid() } } },
+        options: { maintainAspectRatio: false, plugins: { legend: leg() }, scales: { x: { grid: grid(), ticks: tk() }, y: { grid: grid(), ticks: { callback: v => (+v).toFixed(1) } } } },   // 刻度固定 1 位小數，小數點對齊
       },
     });
   }

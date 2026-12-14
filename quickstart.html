@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>快速入手教學</title>
+<link rel="stylesheet" href="fonts/jj-sans.css">
+<style>
+:root{--bg:#f6f7f6;--card:#fff;--tx:#17201c;--mu:#66726c;--ln:#e3e7e4;--ac:#0f7b5f;--soft:#eef3f0}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1311;--card:#171c19;--tx:#e7ece9;--mu:#91a097;--ln:#26302b;--ac:#3ccf9a;--soft:#1d2420}}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 "JJ Sans",system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:18px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin:14px 0}
+.mu{color:var(--mu);font-size:14px}
+.path{display:inline-block;background:var(--soft);border-radius:8px;padding:0 6px;font-size:14px;font-weight:600}
+.note{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px}
+ol,ul{padding-left:22px;margin:6px 0}li{margin:4px 0}
+a{color:var(--ac)}
+.step{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;font-size:14px;font-weight:700;margin-right:8px;vertical-align:2px}
+.back{display:inline-block;margin-top:8px;font-weight:600}
+</style>
+</head>
+<body>
+<body>
+<main>
+<h1>快速入手教學</h1>
+<div class="mu">第一次用？照這 5 步，大約 5 分鐘就能開始記。</div>
+<a class="back" href="./">← 回到 MetaPulse</a>
+
+<div class="card">
+<h2><span class="step">1</span>填個人資料</h2>
+<p>到 <span class="path">設定 → 個人資料與每日預算</span>，填身高、性別、出生年、目標體重和平常的活動量；再到 <span class="path">身體</span> 分頁記下今天的體重。</p>
+<div class="note">App 會用這些算出你每天、每週大約可以吃幾「點」。點數是估算，不是醫囑。</div>
+</div>
+
+<div class="card">
+<h2><span class="step">2</span>記一餐</h2>
+<p>在 <span class="path">飲食運動</span> 分頁按 <span class="path">記一餐</span>，三種方法挑一種：</p>
+<ul>
+<li><b>常用</b>：從自己存過的食物裡選，最快，不用金鑰。</li>
+<li><b>拍照</b>或<b>文字</b>：拍下食物或打一句「一碗滷肉飯加燙青菜」，AI 幫你估營養。要先設定 AI 金鑰（見第 5 步）。</li>
+</ul>
+<div class="note">補記之前吃的：把時間改成實際吃的時間再存。按「加入這一餐」後會問「現在吃」或「先存，等一下吃」，先存的那餐要等吃了才算。</div>
+</div>
+
+<div class="card">
+<h2><span class="step">3</span>看懂點數</h2>
+<ul>
+<li>每餐的點數是用<b>蛋白質、碳水、脂肪、纖維</b>算的。只填熱量、沒填這些營養的話，點數會是 0，代表資料不夠，不是這餐不用算。</li>
+<li>每週有一個點數池，今天沒吃完的會存起來，吃多了也可以用前幾天省下的補。</li>
+<li>有運動的話，在「飲食運動」記下來，會多給一些點數。</li>
+<li>點數只是估算，給你參考；飲食有疑問可以問醫師或營養師。</li>
+</ul>
+</div>
+
+<div class="card">
+<h2><span class="step">4</span>斷食（想做再做）</h2>
+<p>在 <span class="path">飲食運動</span> 分頁按 <span class="path">開始斷食</span>，要吃東西時按「結束斷食」。App 不會自動幫你開始或結束。</p>
+<div class="note">有在用降血糖藥、胰島素或其他藥物的人，斷食前請先問醫師適不適合。</div>
+</div>
+
+<div class="card">
+<h2><span class="step">5</span>做好兩件設定</h2>
+<ul>
+<li><b>備份</b>：到 <span class="path">設定 → 同步與匯入</span> 連線 Google Drive。換手機或資料不見時才拿得回來。</li>
+<li><b>AI 金鑰</b>（要拍照、文字估算才需要）：照 <a href="apikey.html">申請 API 金鑰</a> 的步驟做，大約 3 分鐘，免費。</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>其他分頁</h2>
+<ul>
+<li><b>身體</b>：記體重、血壓、用藥與注射。</li>
+<li><b>圖表</b>：看體重趨勢、每天吃了多少，也能做給醫師看的回診報告。</li>
+</ul>
+<div class="mu">MetaPulse 是幫你記錄、看變化的工具，不是醫療器材。飲食和用藥請跟醫師討論。</div>
+</div>
+<a class="back" href="./">← 回到 MetaPulse</a>
+</main>
+</body>
+</html>

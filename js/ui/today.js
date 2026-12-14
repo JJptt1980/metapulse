@@ -149,6 +149,7 @@ export function renderToday(root) {
     startClosed('today-meals');
     tl.append(fold('today-meals', h('div.row.between.grow', h('b.small', '今天吃了'), h('span.mu.small.num.one', todays.length + ' 餐・' + fmtPts(todays.reduce((a, g) => a + g.points, 0)) + ' 點')), body));
   } else tl.append(h('div.row.between', h('b.small', '今天吃了'), h('span.mu.small.one', '還沒有記錄，拍了可以先存')));
+  if (!S.meals.length) tl.append(h('a.small.one', { href: 'quickstart.html', style: { display: 'block', marginTop: '8px', color: 'var(--ac-tx)', fontWeight: 600 } }, '第一次用？看快速入手教學 ›'));   // 還沒記過任何一餐才出現
   top.append(tl);
   if (b.ok) top.append(exerciseCard(true));
   const adv = latestAdviceCard(true);

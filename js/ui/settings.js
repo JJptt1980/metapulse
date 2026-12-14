@@ -281,7 +281,8 @@ export function renderSettings(root) {
   root.append(foldAllBtn(root), syncCard(), profileCard(), fastSettings(), medsSettings(), aiCard(),
     (() => { const sl = sumLine(); sl.textContent = S.foodLibrary.length ? S.foodLibrary.length + ' 項' : '還沒有常用食物'; return section('lib', '常用食物庫', sl, [libraryManager(itemCard)]); })(),
     prefsCard(),
-    (() => { const sl = sumLine(); sl.textContent = '名詞說明・免責聲明・清除資料'; return section('other', '其他', sl, [
+    (() => { const sl = sumLine(); sl.textContent = '教學・名詞說明・免責聲明・清除資料'; return section('other', '其他', sl, [
+      h('a.one', { href: 'quickstart.html', style: { display: 'block', margin: '4px 0 8px', color: 'var(--ac-tx)', fontWeight: 600 } }, '快速入手教學 ›'),
       fold('other-glossary', h('span.small', '名詞說明'), [glossaryList()]),
       fold('other-legal', h('span.small', '關於本 app 與免責聲明'), [h('div', { style: { marginTop: '8px' } }, legal())]),
       dangerCard()]); })(),

@@ -117,7 +117,7 @@ function scaleCard(es) {
   }
   const lm = lastOf(es, y => y.wt > 0 && y.fat > 0);
   if (lm) more.push(stat('淨體重 · ' + md(lm.date), r1(leanMass(lm)), 'kg'));
-  const summary = (w ? w.wt + ' kg' : '–') + (lost >= 0.5 ? '・已瘦 ' + r1(lost) + ' kg' : '') + (w && tw ? (w.wt > tw ? '・離目標 ' + r1(w.wt - tw) + ' kg' : '・已達目標') : '') + (b ? '・BMI ' + r1(b.value) : '');
+  const summary = (w ? w.wt + ' kg' : '–') + (w && tw ? (w.wt > tw ? '・離目標 ' + r1(w.wt - tw) + ' kg' : '・已達目標') : '') + (b ? '・BMI ' + r1(b.value) : '');
   const lsum = leanSummary(leanStatus());
   const body = h('div', { style: { marginTop: '10px' } }, h('div.grid3', { style: { rowGap: '12px' } }, ...more),
     mx && lost >= 0.5 ? h('div.small.num.one', { style: { marginTop: '8px' } }, '最高 ' + mx.wt + '（' + md(mx.date) + '）→ 現在 ' + w.wt + '・已瘦 ' + r1(lost) + ' kg') : null,

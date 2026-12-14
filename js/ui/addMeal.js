@@ -120,6 +120,7 @@ export function openAddMeal(o = {}) {
     }
 
     function drawInput() {
+      inputArea.hidden = !L.geminiKey && mode !== 'library' && items.length > 0;
       if (mode !== 'library' && (!L.geminiKey || !navigator.onLine)) {
         inputArea.textContent = '';
         inputArea.append(h('div.notice', { style: { marginTop: '12px' } },
@@ -194,6 +195,7 @@ export function openAddMeal(o = {}) {
 
     function drawItems() {
       itemsBox.textContent = '';
+      if (!L.geminiKey && mode !== 'library') inputArea.hidden = items.length > 0;   // 沒金鑰的提示：已經在編輯食物時收起，畫面不擠
       if (thumb) itemsBox.append(h('div.row', { style: { marginBottom: '8px' } }, h('img.thumb', { src: thumb, alt: '' }),
         h('button.link.small', { type: 'button', onclick: () => { thumb = undefined; drawItems(); } }, '不保留照片')));
       items.forEach((it, i) => {
@@ -231,7 +233,7 @@ export function openAddMeal(o = {}) {
       const pts = ts.reduce((a, t) => a + t.points, 0), 大卡 = ts.reduce((a, t) => a + t.kcal, 0), pro = ts.reduce((a, t) => a + t.protein, 0);
       if (choice.parentNode) { choice.remove(); saveBtn.hidden = false; }   // 內容變了：收起「現在吃／先存」選項
       saveBtn.disabled = !items.length;
-      saveBtn.textContent = items.length ? (editing ? '儲存變更' : '加入這一餐') + '（' + fmtPts(pts) + ' 點）' : '先拍照、描述或選擇食物';
+      saveBtn.textContent = items.length ? (editing ? '儲存變更' : '加入這一餐') + '（' + fmtPts(pts) + ' 點）' : (L.geminiKey ? '先拍照、描述或選擇食物' : '先從「常用」選，或自己輸入一項');
       totalTxt.textContent = items.length ? '本餐點數 ' + fmtPts(pts) + ' 點 · ' + Math.round(大卡) + ' 大卡 · 蛋白質 ' + r1(pro) + ' g' : '';
     }
 

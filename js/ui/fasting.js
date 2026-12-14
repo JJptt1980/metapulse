@@ -154,11 +154,12 @@ export function fastingCard() {
     if (!f.start) line = '吃完今天最後一餐，按「開始斷食」';
     else {
       const until = f.start + eh * H, left = (until - now) / H;
-      line = (f.hours >= 24 ? '上次斷食在 ' + md(localDate(new Date(f.start))) + ' ' + hm(f.start) + ' 結束' : '從 ' + hm(f.start) + ' 開始・' + planName + ' 可吃到 ' + hm(until))
-        + (f.hours >= 24 ? '' : left > 0 ? '（還剩 ' + dur(left) + '）' : '（已超過 ' + dur(-left) + '）');
+      // 兩行短句，避免一行太長被切掉：「從 08:48 開始・16:8」／「可吃到 16:48・還剩 2 小時」
+      line = f.hours >= 24 ? '上次斷食在 ' + md(localDate(new Date(f.start))) + ' ' + hm(f.start) + ' 結束'
+        : ['從 ' + hm(f.start) + ' 開始・' + planName, '可吃到 ' + hm(until) + '・' + (left > 0 ? '還剩 ' + dur(left) : '已超過 ' + dur(-left))];
     }
     card.append(h('div.row', h('h2', { style: { margin: 0 } }, '進食中'), f.lastMealAt ? h('span.mu.small.num.grow.one', '上一餐 ' + hm(f.lastMealAt)) : h('span.grow'), startBtn()),
-      h('div.small.num.one', { style: { marginTop: '2px' } }, line));
+      ...[].concat(line).map((t, i) => h('div.small.num.one', { style: { marginTop: i ? 0 : '2px' } }, t)));
     if (f.start) card.append(h('div.small.two.ln-eat', { 'data-s': f.start, style: { marginTop: '8px', color: 'var(--ac-tx)', fontWeight: 600 } }, eatingText(now, f.start)));
     if (pend) card.append(pend);
     card.append(

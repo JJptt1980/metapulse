@@ -160,7 +160,7 @@ function profileCard() {
 function aiCard() {
   const sumEl = sumLine();
   const drawSumAI = () => { sumEl.textContent = L.geminiKey ? (L.geminiModel || '未選模型') + '・已設定金鑰' : '還沒設定 API 金鑰'; };
-  const key = h('input', { type: 'password', value: L.geminiKey, placeholder: '貼上 API 金鑰（API key）', autocomplete: 'off', spellcheck: false });
+  const key = h('input', { type: 'password', value: L.geminiKey, placeholder: '貼上 AI 金鑰（AIza 開頭的一串英數字）', autocomplete: 'off', spellcheck: false });
   key.oninput = () => { L.geminiKey = key.value.trim(); commitLocal(); drawSumAI(); };
   const eye = h('button.ghost', { type: 'button', 'aria-label': '顯示或隱藏', onclick: () => { key.type = key.type === 'password' ? 'text' : 'password'; } }, icon('eye'));
   const modelBox = h('div');

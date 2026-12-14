@@ -1,6 +1,6 @@
 /* 身體頁：Omron 截圖匯入。選 OMRON connect 的截圖 → Gemini 讀數字 → 列出來 → 按確認才存（設定裡可復原） */
 import { S, L, commit, commitLocal, uid } from '../state.js';
-import { h, toast, tip, openSheet, closeSheet } from './common.js';
+import { h, icon, toast, tip, openSheet, closeSheet } from './common.js';
 import { localDate } from '../points.js';
 import { readOmronShot, shrinkImage } from '../gemini.js';
 import { shotRecords, planShot, shotLine } from '../omronShot.js';
@@ -13,7 +13,7 @@ export function openShot() {
   openSheet(sh => {
     const out = h('div', { style: { marginTop: '10px' } });
     const file = h('input', { type: 'file', accept: 'image/*', multiple: true, style: { display: 'none' } });
-    const pick = h('button.pri.full', { type: 'button', onclick: () => file.click() }, '📷 選 Omron 截圖（可多張）');
+    const pick = h('button.pri.full', { type: 'button', onclick: () => file.click() }, icon('image'), ' 選 Omron 截圖（可多張）');
 
     file.onchange = async () => {
       const fs = [...(file.files || [])];
@@ -68,5 +68,5 @@ export function openShot() {
 /** 身體頁的入口（有設定 AI 金鑰才顯示） */
 export const shotEntry = () => hasAI()
   ? h('div.card', { style: { cursor: 'pointer', padding: '10px 14px' }, onclick: () => openShot() },
-    h('div.row.between', h('b.small.one', '📷 Omron 截圖匯入'), h('span.mu.small.one', '骨骼肌、內臟脂肪 ›')))
+    h('div.row.between', h('b.small.one', icon('image'), ' Omron 截圖匯入'), h('span.mu.small.one', '骨骼肌、內臟脂肪 ›')))
   : null;

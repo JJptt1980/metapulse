@@ -1,7 +1,7 @@
 /* 身體頁「抽血檢查」卡：看某一次的每個項目（和上次比升降、超出報告參考範圍標色）、點項目看歷次數字；
  * 匯入：從 Excel 複製貼上，或拍健檢報告讓 Gemini 讀（都先列出來，確認才存） */
 import { S, L, commit, commitLocal } from '../state.js';
-import { h, toast, fold, tip, openSheet, closeSheet } from './common.js';
+import { h, icon, toast, fold, tip, openSheet, closeSheet } from './common.js';
 import { localDate } from '../points.js';
 import { readLabShot, shrinkImage } from '../gemini.js';
 import { labHints, parseLabTable, shotLabRecs, planLabs, applyLabs, labRows, labHistory, labName, labUnit, labFlag, refText, labSort } from '../labs.js';
@@ -55,7 +55,7 @@ export function labsCard() {
   }
   body.push(h('div.grid2', { style: { marginTop: '8px' } },
     h('button.ghost', { type: 'button', onclick: () => openPaste() }, '📋 貼 Excel'),
-    hasAI() ? h('button.ghost', { type: 'button', onclick: () => openLabShot() }, '📷 拍報告') : h('button.ghost', { type: 'button', onclick: () => toast('要先到「設定 → AI 辨識食物」貼上 Gemini 金鑰') }, '📷 拍報告')),
+    hasAI() ? h('button.ghost', { type: 'button', onclick: () => openLabShot() }, icon('camera'), ' 拍報告') : h('button.ghost', { type: 'button', onclick: () => toast('要先到「設定 → AI 辨識食物」貼上 Gemini 金鑰') }, icon('camera'), ' 拍報告')),
     tip('點一個項目可以看歷次的數字。「↑」「↓」是和前一次有這個項目的抽血比。紅字「偏高／偏低」只照報告上寫的參考範圍標（有讀到範圍才標），不是診斷，請以醫師的說明為準。常見項目（血糖、HbA1c、膽固醇、肝腎功能、尿酸等）會統一名稱，不同醫院寫法不同也算同一項；其他項目照報告上的名稱存。'));
   const head = h('div.grow', h('h2', { style: { margin: 0 } }, '抽血檢查'), h('div.mu.small.one', { style: { marginTop: '2px', color: nOut ? 'var(--warn)' : '' } }, sum));
   return h('div.card', fold('labs', head, [h('div', { style: { marginTop: '8px' } }, ...body)]));
@@ -122,7 +122,7 @@ export function openLabShot() {
   openSheet(sh => {
     const out = h('div', { style: { marginTop: '10px' } });
     const file = h('input', { type: 'file', accept: 'image/*', multiple: true, style: { display: 'none' } });
-    const pickBtn = h('button.pri.full', { type: 'button', onclick: () => file.click() }, '📷 拍照或選報告照片（可多張）');
+    const pickBtn = h('button.pri.full', { type: 'button', onclick: () => file.click() }, icon('camera'), ' 拍照或選報告照片（可多張）');
     file.onchange = async () => {
       const fs = [...(file.files || [])]; file.value = '';
       if (!fs.length) return;

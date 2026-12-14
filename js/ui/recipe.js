@@ -1,6 +1,6 @@
 /* 推薦這週吃什麼：底部面板。只看不記錄；上一次的結果存在這支手機（L.recipe），按「重新推薦」才再問 AI */
 import { S, L, plan, commitLocal } from '../state.js';
-import { h, fold, startClosed, tip, fmtPts, openSheet, closeSheet, sheetBack, toast, WD } from './common.js';
+import { h, icon, fold, startClosed, tip, fmtPts, openSheet, closeSheet, sheetBack, toast, WD } from './common.js';
 import { localDate } from '../points.js';
 import { RECIPE_OPTS, recipeContext, fallbackPlan, cleanPlan, cleanDetail, priceSearchUrl } from '../recipe.js';
 import { recipePlan, dishDetail } from '../gemini.js';
@@ -42,7 +42,7 @@ function detailView(m, back) {
     h('h2', { style: { margin: '4px 0 2px' } }, m.name),
     h('div.mu.small.num.one', (m.tag ? m.tag + '・' : '') + '約 ' + fmtPts(m.points) + ' 點・蛋白約 ' + m.protein + ' g'),
     body,
-    h('button.ghost.full', { type: 'button', onclick: () => window.open(priceSearchUrl(m.name), '_blank', 'noopener') }, '🔍 上網查價格'),
+    h('button.ghost.full', { type: 'button', onclick: () => window.open(priceSearchUrl(m.name), '_blank', 'noopener') }, icon('search'), ' 上網查價格'),
     h('div.mu.tiny', { style: { marginTop: '6px' } }, 'AI 寫的說明和點數都是估算，只是參考'),
     h('button.ghost.full', { type: 'button', onclick: back }, '‹ 返回清單'));
   const r = L.recipe, cache = r && (r.details || (r.details = {}));
@@ -141,4 +141,4 @@ export function openRecipe() {
 
 /** 今天頁「今天剩餘」卡裡的入口 */
 /** 飲食運動頁按鈕列的第三顆：推薦這週吃什麼 */
-export const recipeButton = () => h('button.ghost.cta', { type: 'button', title: '推薦這週吃什麼', onclick: () => openRecipe() }, '🍽 推薦');
+export const recipeButton = () => h('button.ghost.cta', { type: 'button', title: '推薦這週吃什麼', onclick: () => openRecipe() }, icon('star'), '推薦');

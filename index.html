@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <script>
 /* 版本號：發布新版時改這裡。版本檢查會比對線上 index.html 的這一行。 */
-window.APP_VERSION = '0.9.111';
+window.APP_VERSION = '0.9.112';
 /* 載入失敗時不要只剩空白：記下錯誤，8 秒後程式還沒啟動就顯示原因與「重新載入」 */
 (function(){var errs=[];
 addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href))errs.push('載入失敗：'+(t.src||t.href).split('/').slice(-2).join('/'));else errs.push((e.message||'程式檔載入失敗（網路或舊快取）')+(e.filename?'（'+e.filename.split('/').pop().split('?')[0]+':'+e.lineno+'）':''))},true);
@@ -354,6 +354,15 @@ b.big{font-size:40px;line-height:1.05;font-weight:750;letter-spacing:-.5px}
 .chartlist>details>summary h2{font-size:15px;flex:0 0 auto}
 .chartlist>details>summary .grow>div{margin-top:0!important;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
 .chartlist>details>summary>b{font-size:15px}
+/* 質感（UI 評審團建議）：底部分頁列半透明毛玻璃、面板從下往上滑、按下微縮；系統開「減少動態效果」時全部關掉 */
+nav.tabs{background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}
+@keyframes mpSheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes mpFade{from{opacity:0}to{opacity:1}}
+.sheet.on{animation:mpSheetUp .3s cubic-bezier(.32,.72,0,1)}
+.sheet-bg.on{animation:mpFade .25s ease-out}
+button{transition:transform .12s ease-out}
+button:active:not(:disabled){transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.sheet.on,.sheet-bg.on{animation:none}button{transition:none}button:active:not(:disabled){transform:none}}
 </style>
 </head>
 <body>

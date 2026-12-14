@@ -110,7 +110,7 @@ const openStep = i => openSheet(sh => fill(sh, i));
 /** 圖表頁最上面的折疊卡（預設收起） */
 export function theoryCard() {
   const chips = h('div.th-chips', ...ALL.map((s, i) => h('button', { type: 'button', onclick: () => openStep(i) }, chipOf(s))));
-  const d = fold('chart-theory', h('div.grow', h('h2', { style: { margin: 0 } }, '瘦身循環'), h('div.mu.small.one', { style: { marginTop: '2px' } }, '每個動作的理論根據和算法')), [
+  const d = fold('chart-theory', h('div.grow', h('h2', { style: { margin: 0 } }, '瘦身循環'), h('div.mu.small.one', { style: { marginTop: '2px' } }, '為什麼這樣做（白話說明）')), [
     h('img.th-img', { src: 'assets/loop.jpg', alt: '瘦身循環圖：圓心能量平衡，外圈算、吃、等、動、量、校六站', loading: 'lazy', width: 1122, height: 1402 }),
     h('div.th-motto', h('div.one', '先算再吃，能等就等，有動有量，天天一校'), h('div.one.mu', '蒜（算）吃（吃），等（等）凍（動）涼（量），笑（校）')),
     h('div.mu.tiny', { style: { margin: '6px 0' } }, '點下面的按鈕看每一站的理論和算法（範例是虛構的人）'),

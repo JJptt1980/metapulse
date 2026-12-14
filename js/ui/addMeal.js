@@ -49,7 +49,9 @@ export function openAddMeal(o = {}) {
     const status = h('div.small', { style: { marginTop: '8px' } });
     const itemsBox = h('div', { style: { marginTop: '12px' } });
     const whenIn = h('input', { type: 'datetime-local', value: toLocalInput(when), 'aria-label': '用餐時間' });
-    whenIn.onchange = () => { const d = new Date(whenIn.value); if (!isNaN(d)) { when = d; whenSet = true; drawWhen(); } };
+    // 已經跳出「現在吃／先存」後才改時間：收起舊選項、用新時間重新判斷（不然會記成按加入那一刻）
+    const reChoose = () => { if (choice.parentNode) { choice.remove(); saveBtn.hidden = false; saveBtn.onclick(); } };
+    whenIn.onchange = () => { const d = new Date(whenIn.value); if (!isNaN(d)) { when = d; whenSet = true; drawWhen(); reChoose(); } };
     // 用餐時間：一行下拉選單；預設「現在」＝按加入的那一刻
     const whenSel = h('select', { 'aria-label': '用餐時間', style: { flex: 1, minWidth: 0, padding: '8px 10px' } });
     const whenBox = h('div', { style: { display: 'none', marginTop: '8px' } }, whenIn);
@@ -66,7 +68,7 @@ export function openAddMeal(o = {}) {
       if (v === 'custom') { whenBox.style.display = ''; whenIn.value = toLocalInput(whenSet ? when : new Date()); return; }
       if (v === 'set') return;
       whenBox.style.display = 'none';
-      when = new Date(Date.now() - +v * 60000); whenSet = +v !== 0; whenIn.value = toLocalInput(when); drawWhen();
+      when = new Date(Date.now() - +v * 60000); whenSet = +v !== 0; whenIn.value = toLocalInput(when); drawWhen(); reChoose();
     };
     const whenRow = h('div', { style: { margin: '-4px 0 12px' } },
       h('div.row', h('span.small.mu', { style: { whiteSpace: 'nowrap' } }, wasPending ? '預計幾點吃' : '用餐時間'), whenSel), whenBox);

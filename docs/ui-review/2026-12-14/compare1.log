@@ -1,0 +1,4 @@
+usage: ui-judges [-h] --out OUT [--context CONTEXT] [--before BEFORE]
+                 [--after AFTER]
+                 {critique,compare} [images ...]
+ui-judges: error: unrecognized arguments: after/02-今天捲到底.png after/03-記一餐-剛打開.png after/04-記一餐-文字.png after/05-記一餐-自己輸入一項.png after/06-記一餐-填了一項.png after/07-記一餐-現在吃或先存.png

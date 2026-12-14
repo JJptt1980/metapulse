@@ -334,7 +334,7 @@ function pendingRows(fasting, now) {
 
 /** 開始斷食：只有按這個才開始。時間停止特效＋音效 */
 function startBtn() {
-  return h('button.pri', {
+  return h('button.ghost', {   // 淡框：整頁只有「記一餐」是實心主按鈕
     type: 'button', style: { flex: '0 0 auto', padding: '7px 16px' },
     onclick: () => {
       if (openFast(S.fasts)) { toast('已經在斷食中', true); return; }

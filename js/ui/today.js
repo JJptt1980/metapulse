@@ -75,14 +75,11 @@ export function renderToday(root) {
   /* ---- 太久沒備份的提醒 ---- */
   const br = backupReminder(S, L, Date.now(), todayStr);
   if (br.show) {
-    const goSet = () => document.querySelector('nav.tabs button[data-t="set"]').click();
-    root.append(h('div.card', { style: { borderColor: 'var(--warn)' } },
-      h('div', { style: { fontWeight: 600 } }, br.never ? '還沒有備份過，記錄目前只存在這支手機裡。' : '已經 ' + br.days + ' 天沒有備份，這段時間有新的記錄。'),
-      h('div.mu.tiny', { style: { marginTop: '4px' } }, '換手機或清除瀏覽資料時，沒有備份的記錄會不見。'),
-      h('div.grid2', { style: { marginTop: '10px' } },
-        h('button.pri', { type: 'button', onclick: () => connect(true) }, linked() ? '重新登入 Google Drive' : '連線 Google Drive'),
-        h('button.ghost', { type: 'button', onclick: () => { L.bkHide = todayStr; commitLocal(); renderToday(root); } }, '今天不再提醒')),
-      h('button.link.small', { type: 'button', onclick: goSet, style: { marginTop: '6px' } }, '或到「設定」→「備份與匯入」產生存檔文字')));
+    // 一行細條：點文字去連線，✕ 今天不再提醒（存檔文字在「設定」→「備份與匯入」）
+    root.append(h('div.card.row', { style: { borderColor: 'var(--warn)', padding: '0 4px 0 12px', minHeight: '44px', gap: '4px' } },
+      h('button.link.small.grow.one', { type: 'button', style: { textAlign: 'left', color: 'var(--tx)', minHeight: '44px' }, onclick: () => connect(true) },
+        (br.never ? '還沒備份，資料只在這支手機' : br.days + ' 天沒備份') + '・點此' + (linked() ? '重新登入' : '連線')),
+      h('button.link', { type: 'button', 'aria-label': '今天不再提醒', style: { minWidth: '44px', minHeight: '44px', color: 'var(--mu)' }, onclick: () => { L.bkHide = todayStr; commitLocal(); renderToday(root); } }, icon('x'))));
   }
 
   /* ---- 要馬上做的事：該吃藥、該注射（平常不佔位置） ---- */
@@ -168,7 +165,6 @@ export function renderToday(root) {
     if (cands.length) past.append(h('div.notice', { style: { marginTop: '6px', cursor: 'pointer' }, onclick: () => openGuessSheet(cands) },
       h('div.small.one', { style: { fontWeight: 600 } }, '以前有 ' + cands.length + ' 段斷食是猜的，點這裡勾選 ›')));
   }
-  if (!wk) past.append(h('button.ghost.full', { type: 'button', style: { marginTop: 0 }, onclick: () => openJournal() }, '斷食與飲食記錄 ›'));   // 有週報時不放：斷食卡上已經有這個連結
-  root.append(past);
+  if (past.children.length) root.append(past);   // 「斷食與飲食記錄」連結只放在斷食卡上，這裡不重複
   showAllMeals = false; // 下次重畫回到只顯示最近幾筆
 }

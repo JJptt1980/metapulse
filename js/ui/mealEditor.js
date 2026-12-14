@@ -34,8 +34,8 @@ export function itemCard(item, opts = {}) {
   if (opts.onReanalyze) {
     const was = item.name || '';
     const ask = h('div.row.small', { style: { display: 'none', marginTop: '6px', gap: '8px', color: 'var(--ac-tx)', fontWeight: 700 } });
-    const btn = h('button.pri', { type: 'button', style: { whiteSpace: 'nowrap', minHeight: '36px', padding: '0 12px' } }, '用新名稱重新估算');
-    ask.append(h('span.one', '✎ 名稱改了 →'), btn);
+    const btn = h('button.pri', { type: 'button', style: { whiteSpace: 'nowrap', minHeight: '36px', padding: '0 12px' } }, '重新估算');
+    ask.append(h('span.one', '名稱改了，營養素要跟著改？'), btn);
     btn.onclick = () => {
       const n = nameIn.value.trim(); if (!n) return;
       opts.onReanalyze('正確的食物是「' + n + '」' + (was && was !== n ? '（原本辨識成「' + was + '」）' : '') + '，請照這個名稱和份量重新估算營養', btn);
@@ -56,7 +56,7 @@ export function itemCard(item, opts = {}) {
   const sgIn = h('input.num', { type: 'number', inputmode: 'decimal', min: '0', step: 'any' });
   const fpIn = h('input.num', { type: 'number', inputmode: 'decimal', min: '0', step: 'any', placeholder: '不適用' });
   const nutIn = {};
-  const nutGrid = h('div.grid5');
+  const nutGrid = h('div.grid2');   // 兩欄：格子大、好按（原本五格擠一行）
   for (const [k, label, u] of NUT) {
     nutIn[k] = h('input.num', { type: 'number', inputmode: 'decimal', min: '0', step: 'any', 'aria-label': label });
     nutIn[k].oninput = () => { item.per[k] = Math.max(0, val(nutIn[k])); refresh(); };
@@ -104,13 +104,6 @@ export function itemCard(item, opts = {}) {
     drawUnits(); syncInputs(); refresh();
   };
 
-  if (opts.onReanalyze) {
-    const fixIn = h('input', { type: 'text', placeholder: '辨識不對？寫下正確內容，例如「是雞胸肉，約 150 g」' });
-    const fixBtn = h('button.ghost', { type: 'button', style: { whiteSpace: 'nowrap' } }, '重新辨識');
-    fixBtn.onclick = () => { const t = fixIn.value.trim(); if (!t) { fixIn.focus(); return; } opts.onReanalyze(t, fixBtn); };
-    fixIn.onkeydown = e => { if (e.key === 'Enter') fixBtn.click(); };
-    body.append(h('div.row', { style: { marginTop: '10px' } }, h('div.grow', fixIn), fixBtn));
-  }
   body.append(
     h('label', '份量'), unitBox, conv,
     h('div.row', { style: { marginTop: '10px' } }, qtyIn, unitTag), quick,

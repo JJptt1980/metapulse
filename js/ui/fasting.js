@@ -379,7 +379,7 @@ export function openFastEditor(rec, onDone, overlap = false) {
       } else {
         const err = checkFast(S.fasts, s, e, Date.now(), rec ? rec.id : null);
         if (err) { toast(err, true); return; }
-        if (rec) { rec.start = new Date(s).toISOString(); rec.end = new Date(e).toISOString(); delete rec.endedBy; }
+        if (rec) { rec.start = new Date(s).toISOString(); rec.end = new Date(e).toISOString(); delete rec.endedBy; delete rec.prevEnd; }
         else S.fasts.push({ id: uid('f'), start: new Date(s).toISOString(), end: new Date(e).toISOString(), mode: S.prefs.fastMode || 'PURE_DYNAMIC', added: true });
       }
       const endChanged = isOpen && (rec.goalEnd || '') !== (oldGoal || '');

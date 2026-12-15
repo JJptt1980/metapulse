@@ -7,7 +7,7 @@ import { itemTotals } from '../units.js';
 import { analyzeMeal, shrinkImage } from '../gemini.js';
 import { requestAdvice } from './advice.js';
 import { frequentMeals } from '../foods.js';
-import { closeFastsForMeal, reopenFastsForMeal, eatPending } from '../fasting.js';
+import { closeFastsForMeal, reopenFastsForMeal, pullFastEndForMeal, eatPending } from '../fasting.js';
 import { gears } from './fx.js';
 import { fastInfo } from './fasting.js';
 
@@ -302,6 +302,10 @@ export function openAddMeal(o = {}) {
       // 只有選了「現在吃，結束斷食」才結束斷食（記下是這一餐結束的，刪掉這一餐時會接回來）；其他情況都不動斷食
       if (eatNow) { closeFastsForMeal(S.fasts, at, group); eatPending(S.meals, S.fasts, at); }   // 之前先存的也一起算這一刻吃的
       else if (autoEnd) closeFastsForMeal(S.fasts, at, group);   // 補記的一餐：斷食算到這一餐（刪掉這一餐會接回來）
+      else if (!pending) {
+        if (editing) for (const x of S.fasts) if (x.endedBy === group && x.prevEnd) { x.end = x.prevEnd; delete x.prevEnd; delete x.endedBy; }   // 改時間：先還原，再照新時間判斷
+        pullFastEndForMeal(S.fasts, at, group);
+      }   // 補記的一餐落在剛結束的斷食裡：斷食結束時間拉到這一餐（使用者要的）
       S.meals.sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0);
       const ok = commit();
       closeSheet();

@@ -358,3 +358,23 @@ test('daySlices：跨夜的斷食切成兩天', () => {
   assert.equal(out[1].a, 0); assert.ok(Math.abs(out[1].b - 10 / 24) < 1e-9);
   assert.equal(daySlices(e, s).length, 0);
 });
+
+test('補記的一餐落在剛結束的斷食裡：結束時間拉到這一餐，刪掉還原', async () => {
+  const { pullFastEndForMeal, reopenFastsForMeal } = await import('../js/fasting.js');
+  const fasts = [
+    { id: 'f1', start: '2026-12-13T08:02:00.000Z', end: '2026-12-14T01:44:00.000Z' },
+    { id: 'f2', start: '2026-12-14T11:34:00.000Z', end: '2026-12-15T03:07:00.000Z' },
+  ];
+  assert.equal(pullFastEndForMeal(fasts, '2026-12-15T02:37:00.000Z', 'gm'), true);
+  assert.equal(fasts[1].end, '2026-12-15T02:37:00.000Z');
+  assert.equal(fasts[1].prevEnd, '2026-12-15T03:07:00.000Z');
+  assert.equal(reopenFastsForMeal(fasts, 'gm'), 1);
+  assert.equal(fasts[1].end, '2026-12-15T03:07:00.000Z');
+  assert.equal(fasts[1].prevEnd, undefined);
+  // 更早的斷食不動；斷食外、進行中的都不動
+  assert.equal(pullFastEndForMeal(fasts, '2026-12-13T20:00:00.000Z', 'g2'), false);
+  assert.equal(fasts[0].end, '2026-12-14T01:44:00.000Z');
+  assert.equal(pullFastEndForMeal(fasts, '2026-12-15T04:00:00.000Z', 'g3'), false);
+  const open = [{ id: 'f3', start: '2026-12-15T00:00:00.000Z', end: null }];
+  assert.equal(pullFastEndForMeal(open, '2026-12-15T01:00:00.000Z', 'g4'), false);
+});

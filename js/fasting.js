@@ -124,6 +124,22 @@ export function closeFastsForMeal(fasts, at, group) {
 }
 
 /**
+ * 補記一餐、時間落在「最近一次已經結束的斷食」裡（例：11:07 按了結束斷食，才補記 10:37 吃的）：
+ * 斷食的結束時間往前拉到這一餐，進食段也跟著從這一餐開始。舊的結束時間記在 prevEnd，刪掉這一餐時還原。
+ * 只動最近一次的斷食，更早的斷食不動。會直接改 fasts 裡的物件
+ * @returns {boolean} 有沒有拉
+ */
+export function pullFastEndForMeal(fasts, at, group) {
+  const list = (fasts || []).filter(x => x && x.start);
+  if (!list.length) return false;
+  const last = list.reduce((a, x) => (x.start > a.start ? x : a));
+  if (!last.end || !(last.start < at && at < last.end)) return false;
+  if (!last.prevEnd) last.prevEnd = last.end;
+  last.end = at; last.endedBy = group;
+  return true;
+}
+
+/**
  * 刪掉（或改時間）一餐：被這一餐結束的斷食接回來。之後又開始了別的斷食的話不接，免得同時有兩個進行中
  * @returns {number} 接回來幾筆
  */
@@ -134,7 +150,8 @@ export function reopenFastsForMeal(fasts, group) {
   for (const x of list) {
     if (x.endedBy !== group) continue;
     delete x.endedBy;
-    if (x.start === latest) { x.end = null; n++; }
+    if (x.prevEnd) { x.end = x.prevEnd; delete x.prevEnd; n++; }   // 被補記的一餐往前拉的：還原原本的結束時間
+    else if (x.start === latest) { x.end = null; n++; }
   }
   return n;
 }
@@ -346,7 +363,7 @@ export function mergeFasts(fasts, meals, gapMin = 30) {
     if (cur && cur.end) {
       const e = new Date(cur.end).getTime(), s = new Date(x.start).getTime();
       if (s >= e && s - e <= gapMin * 60000 && !eats.some(t => t >= e && t <= s)) {
-        cur.end = x.end || null; delete cur.endedBy;
+        cur.end = x.end || null; delete cur.endedBy; delete cur.prevEnd;
         if (x.endedBy) cur.endedBy = x.endedBy;
         if (x.goalEnd) cur.goalEnd = x.goalEnd;
         removed.push(x);
@@ -368,7 +385,7 @@ export function mergeTwoFasts(fasts, a, b) {
   const start = Math.min(t(a.start), t(b.start));
   const end = a.end == null || b.end == null ? null : Math.max(t(a.end), t(b.end));
   keep.start = new Date(start).toISOString(); keep.end = end == null ? null : new Date(end).toISOString();
-  delete keep.endedBy; if (end == null && other.goalEnd) keep.goalEnd = other.goalEnd;
+  delete keep.endedBy; delete keep.prevEnd; if (end == null && other.goalEnd) keep.goalEnd = other.goalEnd;
   const rm = (fasts || []).filter(x => x && x !== keep && x.start && (x === other || (t(x.start) >= start && (end == null || (x.end && t(x.end) <= end)))));
   return rm;
 }

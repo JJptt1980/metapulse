@@ -22,3 +22,20 @@ test('常吃：同樣內容的餐合在一起，次數多的排前面，附最�
   assert.equal(r.length, 3);
   assert.ok(!r.some(x => x.label === '舊的'));
 });
+
+test('過去吃過的餐：一樣的只留最近一次、最近的在前、可搜尋、不含先存的', async () => {
+  const { pastMeals } = await import('../js/foods.js');
+  const now = Date.parse('2026-12-15T04:00:00Z');
+  const m = (id, group, at, name, extra = {}) => ({ id, group, at, name, qty: 1, unit: 'serving', points: 5, per: {}, ...extra });
+  const meals = [
+    m('a', 'g1', '2026-12-10T01:00:00Z', '牛肉乾'),
+    m('b', 'g2', '2026-12-13T01:00:00Z', '牛肉乾'),
+    m('c', 'g3', '2026-12-12T01:00:00Z', '味噌湯麵'), m('d', 'g3', '2026-12-12T01:00:00Z', '蛋餃'),
+    m('e', 'g4', '2026-12-15T05:00:00Z', '爆米花', { pending: true }),
+  ];
+  const r = pastMeals(meals, '', now);
+  assert.equal(r.length, 2);
+  assert.equal(r[0].label, '牛肉乾'); assert.equal(r[0].count, 2); assert.equal(r[0].items[0].id, 'b');
+  assert.equal(r[1].points, 10);
+  assert.deepEqual(pastMeals(meals, '蛋餃', now).map(x => x.label), ['味噌湯麵＋蛋餃']);
+});

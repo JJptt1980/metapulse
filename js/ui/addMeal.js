@@ -6,7 +6,8 @@ import { foodPicker, itemFromFood, markUsed } from './library.js';
 import { itemTotals } from '../units.js';
 import { analyzeMeal, shrinkImage } from '../gemini.js';
 import { requestAdvice } from './advice.js';
-import { frequentMeals } from '../foods.js';
+import { frequentMeals, pastMeals } from '../foods.js';
+const LOCAL = new Set(['library', 'past']);   // 不用 AI、不用網路的分頁
 import { closeFastsForMeal, reopenFastsForMeal, pullFastEndForMeal, eatPending } from '../fasting.js';
 import { gears } from './fx.js';
 import { fastInfo } from './fasting.js';
@@ -36,10 +37,10 @@ export function openAddMeal(o = {}) {
     sh.append(h('div.sheet-h', h('b', editing ? '編輯這一餐' : '記一餐'), h('button.link', { type: 'button', onclick: () => closeSheet() }, '關閉')));
     const inputArea = h('div');
     const tabs = h('div.seg');
-    const TABS = [['photo', 'image', '照片'], ['text', 'text', '文字'], ['library', 'star', '常用']];
+    const TABS = [['photo', 'image', '照片'], ['text', 'text', '文字'], ['library', 'star', '常用'], ['past', '', '過去']];   // 「過去」的圖示之後交 Muse／Gemini 畫
     const drawTabs = () => {
       tabs.textContent = '';
-      for (const [k, ic, t] of TABS) tabs.append(h('button' + (k === mode ? '.on' : ''), { type: 'button', onclick: () => { mode = k; L.lastAddMode = k; commitLocal(); drawTabs(); drawInput(); } }, icon(ic), t));
+      for (const [k, ic, t] of TABS) tabs.append(h('button' + (k === mode ? '.on' : ''), { type: 'button', onclick: () => { mode = k; L.lastAddMode = k; commitLocal(); drawTabs(); drawInput(); } }, ic ? icon(ic) : '', t));
     };
     const status = h('div.small', { style: { marginTop: '8px' } });
     const itemsBox = h('div', { style: { marginTop: '12px' } });
@@ -120,8 +121,8 @@ export function openAddMeal(o = {}) {
     }
 
     function drawInput() {
-      inputArea.hidden = !L.geminiKey && mode !== 'library' && items.length > 0;
-      if (mode !== 'library' && (!L.geminiKey || !navigator.onLine)) {
+      inputArea.hidden = !L.geminiKey && !LOCAL.has(mode) && items.length > 0;
+      if (!LOCAL.has(mode) && (!L.geminiKey || !navigator.onLine)) {
         inputArea.textContent = '';
         inputArea.append(h('div.notice', { style: { marginTop: '12px' } },
           h('div.small.one', { style: { fontWeight: 600 } }, !L.geminiKey ? '照片、文字估算要先設定 AI 金鑰' : '現在沒有網路，AI 估算暫時不能用'),
@@ -185,6 +186,8 @@ export function openAddMeal(o = {}) {
         const ta = h('textarea', { rows: 2, placeholder: '例如：一碗牛肉麵加滷蛋、一杯無糖豆漿' });
         const go = h('button.pri.full', { type: 'button', onclick: () => { const t = ta.value.trim(); if (t) runAI({ text: t }); else ta.focus(); } }, '估算');
         inputArea.append(h('div', { style: { marginTop: '12px' } }, ta), go, h('div.mu.tiny', { style: { marginTop: '6px' } }, '只送出文字給 Google Gemini 估算。'));
+      } else if (mode === 'past') {
+        inputArea.append(pastPicker());
       } else {
         const p = foodPicker(f => { items.push(itemFromFood(f)); drawItems(); toast('已加入「' + f.name + '」'); }, { limit: 12 });
         p.style.marginTop = '12px';
@@ -195,7 +198,7 @@ export function openAddMeal(o = {}) {
 
     function drawItems() {
       itemsBox.textContent = '';
-      if (!L.geminiKey && mode !== 'library') inputArea.hidden = items.length > 0;   // 沒金鑰的提示：已經在編輯食物時收起，畫面不擠
+      if (!L.geminiKey && !LOCAL.has(mode)) inputArea.hidden = items.length > 0;   // 沒金鑰的提示：已經在編輯食物時收起，畫面不擠
       if (thumb) itemsBox.append(h('div.row', { style: { marginBottom: '8px' } }, h('img.thumb', { src: thumb, alt: '' }),
         h('button.link.small', { type: 'button', onclick: () => { thumb = undefined; drawItems(); } }, '不保留照片')));
       items.forEach((it, i) => {
@@ -325,6 +328,34 @@ export function openAddMeal(o = {}) {
           unit: m.unit, qty: m.qty, slider: m.slider, source: m.source, foodId: m.foodId });
         drawItems(); toast('已放進這一餐，按「加入這一餐」就記好了');
       } }, f.label + '・' + fmtPts(f.points) + ' 點'))) : '';
+
+    // 過去：所有吃過的餐（一樣的只留最近一次），搜尋、點一下放進這一餐（不用 AI、不用網路，不用先存成常用）
+    function pastPicker() {
+      const box = h('div', { style: { marginTop: '12px' } });
+      const q = h('input', { type: 'search', placeholder: '搜尋吃過的…', autocomplete: 'off', 'aria-label': '搜尋吃過的' });
+      const list = h('div.list', { style: { marginTop: '6px' } });
+      const LIMIT = 30;
+      const draw = () => {
+        list.textContent = '';
+        const hits = pastMeals(S.meals, q.value);
+        if (!hits.length) { list.append(h('div.empty', q.value ? '找不到「' + q.value + '」' : '還沒有記過的餐。')); return; }
+        for (const f of hits.slice(0, LIMIT)) {
+          const d = new Date(f.last);
+          list.append(h('div.it', { onclick: () => {
+            for (const m of f.items) items.push({ name: m.name, per: { ...m.per }, servingGrams: m.servingGrams, fistsPerServing: m.fistsPerServing,
+              unit: m.unit, qty: m.qty, slider: m.slider, source: m.source, foodId: m.foodId });
+            drawItems(); toast('已放進這一餐，按「加入這一餐」就記好了');
+          } },
+            h('div.grow', h('div.one', f.label), h('div.mu.tiny.one', (d.getMonth() + 1) + '/' + d.getDate() + (f.count > 1 ? '・吃過 ' + f.count + ' 次' : ''))),
+            h('span.pts.num', fmtPts(f.points) + ' 點')));
+        }
+        if (hits.length > LIMIT) list.append(h('div.mu.tiny', { style: { textAlign: 'center', padding: '8px 0' } }, '還有 ' + (hits.length - LIMIT) + ' 筆，輸入關鍵字縮小範圍'));
+      };
+      q.oninput = draw;
+      box.append(q, list);
+      draw();
+      return box;
+    }
 
     drawTabs();
     sh.append(whenRow, tabs, inputArea, status, itemsBox,

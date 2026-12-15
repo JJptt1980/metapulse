@@ -52,3 +52,32 @@ export function frequentMeals(meals, now = Date.now(), n = 6) {
     .sort((a, b) => b.score - a.score || b.last - a.last)
     .slice(0, n);
 }
+
+/**
+ * 過去吃過的每一餐（一樣的組合只留最近一次），最近的在前面；q 有值時只留名稱含 q 的
+ * @returns {{key, count, last, items, label, points}[]}
+ */
+export function pastMeals(meals, q = '', now = Date.now(), days = 365) {
+  const since = now - days * 864e5, byGroup = new Map();
+  for (const m of meals || []) {
+    const t = Date.parse(m.at);
+    if (m.pending || !(t >= since) || t > now + 60000) continue;
+    const g = m.group || m.id;
+    if (!byGroup.has(g)) byGroup.set(g, []);
+    byGroup.get(g).push(m);
+  }
+  const sets = new Map();
+  for (const items of byGroup.values()) {
+    const key = items.map(m => norm(m.name) + '×' + (Math.round((+m.qty || 0) * 4) / 4) + (m.unit || '')).sort().join('|');
+    const t = Date.parse(items[0].at);
+    const s = sets.get(key) || { key, count: 0, last: 0, items };
+    s.count++;
+    if (t > s.last) { s.last = t; s.items = items; }
+    sets.set(key, s);
+  }
+  const k = norm(q);
+  return [...sets.values()]
+    .map(s => ({ ...s, label: s.items.map(m => m.name).join('＋'), points: s.items.reduce((a, m) => a + (+m.points || 0), 0) }))
+    .filter(s => !k || norm(s.label).includes(k))
+    .sort((a, b) => b.last - a.last);
+}

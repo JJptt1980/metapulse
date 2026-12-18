@@ -1,5 +1,6 @@
 /* 圖表分頁：移植同步版的圖表（體重、劑量與殘留、血壓、BMI、體組成、身體年齡／基礎代謝）
  * Chart.js 4.4.1 在第一次開啟圖表頁時才從 cdnjs 載入。圖表卡片可收合，收起來的不畫。 */
+import { periodBands } from '../periods.js';
 import { S, L, commitLocal, plan } from '../state.js';
 import { h, fold, pills, toast, tip, setFolds } from './common.js';
 import { aiName, copyText, shareToAi, openAi } from './aishare.js';
@@ -45,12 +46,26 @@ const crosshair = color => ({
 const BMI_BANDS = [{ from: 18.5, to: 24, color: 'rgba(34,160,90,.10)' }, { from: 24, to: 27, color: 'rgba(224,168,0,.13)' }, { from: 27, to: 99, color: 'rgba(210,70,50,.08)' }];
 const BP_REFS = [{ y: 130, label: '130' }, { y: 80, label: '80' }];
 const BP_NOTE = '虛線是 130／80：台灣高血壓治療指引建議的居家血壓目標（收縮壓／舒張壓）。只是參考，請和醫師討論自己的目標。';
-/** 在圖表底層畫背景區間（bands）與水平參考虛線（refs） */
+const PERIOD_COLOR = { period: 'rgba(236,72,153,.16)', pre: 'rgba(236,72,153,.07)', pred: 'rgba(236,72,153,.07)' };
+/** 經期色塊（性別選女、有記錄才有）：日期 → x 軸格子編號 */
+function periodXBands(axis, today) {
+  if (S.profile.sex !== 'F' || !(S.periods || []).length || !axis.length) return [];
+  return periodBands(S.periods, today, axis[0], axis[axis.length - 1])
+    .map(b => ({ i0: axis.indexOf(b.from), i1: axis.indexOf(b.to), color: PERIOD_COLOR[b.kind] }))
+    .filter(b => b.i0 >= 0 && b.i1 >= 0);
+}
+/** 在圖表底層畫背景區間（bands）、直向日期色塊（xbands）與水平參考虛線（refs） */
 function refPlugin(sp) {
   return {
     id: 'refs', beforeDatasetsDraw(c) {
       const y = c.scales.y, ar = c.chartArea, g = c.ctx; if (!y) return;
       g.save(); g.beginPath(); g.rect(ar.left, ar.top, ar.right - ar.left, ar.bottom - ar.top); g.clip();
+      const x = c.scales.x;
+      if (x) for (const b of sp.xbands || []) {   // 直向日期色塊（經期），每格是一天，左右各延半格
+        const step = sp.dates && sp.dates.length > 1 ? (x.getPixelForValue(1) - x.getPixelForValue(0)) : 0;
+        const x1 = x.getPixelForValue(b.i0) - step / 2, x2 = x.getPixelForValue(b.i1) + step / 2;
+        g.fillStyle = b.color; g.fillRect(x1, ar.top, x2 - x1, ar.bottom - ar.top);
+      }
       for (const b of sp.bands || []) { const y1 = y.getPixelForValue(b.to), y2 = y.getPixelForValue(b.from); g.fillStyle = b.color; g.fillRect(ar.left, Math.min(y1, y2), ar.right - ar.left, Math.abs(y2 - y1)); }
       for (const r of sp.refs || []) { const py = y.getPixelForValue(r.y); if (py < ar.top || py > ar.bottom) continue; g.strokeStyle = 'rgba(120,120,120,.8)'; g.setLineDash([6, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(ar.left, py); g.lineTo(ar.right, py); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(110,110,110,.9)'; g.font = '11px system-ui'; g.fillText(r.label, ar.right - 24, py - 3); }
       g.restore();
@@ -99,7 +114,7 @@ export function chartSpecs(pal, range = 'all', bpv = 'all') {
   const showTW = TW > 0 && TW >= wMin - 3;                      // 目標在畫面附近才畫線，否則體重線會被壓扁
   if (wAxis.length) {
     sp.push({
-      id: 'w', title: '體重', dates: wAxis, note: '點是每天量的體重（水分、鹽分會讓它一天差 1～2 kg）；實線是趨勢體重：每天只往新的體重移 10%，一天多 1 kg 水分只讓趨勢動 0.1 kg。看有沒有變瘦請看實線。',
+      id: 'w', title: '體重', dates: wAxis, xbands: periodXBands(wAxis, today), note: '點是每天量的體重（水分、鹽分會讓它一天差 1～2 kg）；實線是趨勢體重：每天只往新的體重移 10%，一天多 1 kg 水分只讓趨勢動 0.1 kg。看有沒有變瘦請看實線。' + (S.profile.sex === 'F' && (S.periods || []).length ? '背景粉紅＝經期，淡粉紅＝經前一週和預估（設定 → 個人資料 → 經期）；經前常因水分重一點。' : ''),
       // 跟著上面的「範圍」：這段期間最高的那天 → 最近一次，瘦了幾 kg（切換範圍數字跟著變）
       sub: (() => {
         const peak = wAxis.filter(d => wd[d] != null).reduce((a, d) => (a == null || wd[d] > wd[a] ? d : a), null);

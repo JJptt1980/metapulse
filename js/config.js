@@ -116,3 +116,11 @@ export const LONGTERM = {
   leanDropPct: 1.5,                        // 平均下降超過 1.5% 才算「明顯下滑」
   leanMinMealDays: 10,                     // 最近 28 天至少 10 天有餐點記錄，才判斷蛋白質
 };
+
+/** 經期估算（periods.js）：只是估算，週期不規律時差很多 */
+export const PERIOD = {
+  defaultCycle: 28, defaultDays: 5,        // 記不到 2 次時用
+  minCycle: 15, maxCycle: 45,              // 兩次間隔在這範圍內才算進平均（漏記一次會變 56 天左右，不算）
+  useLast: 6,                              // 用最近 6 次間隔平均
+  preDays: 7,                              // 經前一週（體重常因水分上升）
+};

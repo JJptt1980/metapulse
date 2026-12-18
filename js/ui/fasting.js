@@ -1,6 +1,6 @@
 /* 今日頁：斷食卡片（只照使用者按的「開始斷食」「結束斷食」計時）、斷食記錄的修改與補記、長期指數提示 */
 import { S, L, commit, commitLocal, plan, uid } from '../state.js';
-import { h, fold, pills, toast, tip, info3, timePick, openSheet, closeSheet } from './common.js';
+import { h, pic, fold, pills, toast, tip, info3, timePick, openSheet, closeSheet } from './common.js';
 import { FASTING } from '../config.js';
 import { OMAD_DONE } from '../messages.js';
 import { fuelText, eatingText, soupText } from '../lines.js';
@@ -192,11 +192,11 @@ export function fastingCard() {
   if (hy) card.append(h('div.notice', { style: { marginTop: '8px', padding: '6px 10px' } },
     h('div.small.one', { style: { fontWeight: 650 } }, '留意低血糖：手抖、冒冷汗、心悸、頭暈'),
     hy.ask.length ? h('div.small.one', hy.ask.join('、') + ' 斷食中要不要吃，記得問醫師或藥師') : null,
-    (lh => (lh ? h('div.small', { style: { marginTop: '4px' } }, '🩸 ' + lh) : null))(labHints(S.labs, P.meds).glucose),
+    (lh => (lh ? h('div.small', { style: { marginTop: '4px' } }, pic('blood'), lh) : null))(labHints(S.labs, P.meds).glucose),
     tip('你有勾「降血糖藥」，' + (hy.long ? '斷食已經超過 16 小時' : '斷食中到了吃藥時間') + '。有些降血糖藥（例如會刺激胰島素分泌的口服藥、胰島素）在沒吃東西時比較容易造成低血糖。',
       h('br'), '如果出現手抖、冒冷汗、心悸、頭暈、很餓、想睡或講話不清楚，一般建議先吃點含糖的東西（例如果汁、方糖）、結束這次斷食，並告訴醫師。',
       h('br'), '藥要不要空腹吃、斷食時要不要調整，請照醫師或藥師的指示；問過之後可以到「設定」→「提醒與通知」勾「問過了」。')));
-  if (waterHint(f.hours)) card.append(h('div.small.one.mu', { style: { marginTop: '6px' } }, '💧 斷食超過 12 小時，記得喝水、補充電解質'));
+  if (waterHint(f.hours)) card.append(h('div.small.one.mu', { style: { marginTop: '6px' } }, pic('water'), '斷食超過 12 小時，記得喝水、補充電解質'));
   if (mode === 'STRICT_MANUAL' && (P.strictPlan || '16:8') === '24H' && f.hours >= FASTING.plans['24H']) card.append(h('div.notice.ok', { style: { marginTop: '8px' } }, OMAD_DONE[0]));
   if (pend) card.append(pend);
   card.append(endFastBtn(f));
@@ -263,7 +263,7 @@ export function fastModeBody(redraw = () => {}) {   // 設定頁不會因為 com
         h('div.tiny.mu', '第' + x.day + '天'),
         h('div.tiny.num', { style: { color: 'var(--mu)' } }, md(x.date)),
         h('div.small.num', { style: { fontWeight: 700, color: x.plan === '18:6' ? 'var(--ac-tx)' : 'var(--tx)' } }, x.plan),
-        h('div.tiny', x.dose ? '💉' : x.up ? '加量' : x.safer ? '⚠' : x.today ? '今天' : '\u00a0')));
+        h('div.tiny', x.dose ? pic('injection') : x.up ? '加量' : x.safer ? '⚠' : x.today ? '今天' : '\u00a0')));
       body.push(grid);
       const why = flags.fastLoss ? '最近體重下降偏快' : flags.lowIntake ? '最近一段時間熱量偏低' : '';
       if (why && week.some(x => x.safer)) body.push(h('div.small.one', { style: { marginTop: '6px', color: 'var(--warn)' } }, '⚠ ' + why + '，先用比較溫和的 16:8'));

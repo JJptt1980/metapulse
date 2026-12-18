@@ -1,7 +1,7 @@
 /* 設定分頁：個人資料與預算、AI 辨識、常用食物庫、外觀、資料、免責聲明 */
 import { S, L, commit, commitLocal, plan, currentWeight, tdeeFromLog } from '../state.js';
 import { periodFold } from './periods.js';
-import { h, icon, toast, fold, pills, val, $, section, sumLine, kvTable, sectionBudget, tip, setFolds } from './common.js';
+import { h, pic, icon, toast, fold, pills, val, $, section, sumLine, kvTable, sectionBudget, tip, setFolds } from './common.js';
 import { aiSelect, aiName, askAiForKey } from './aishare.js';
 import { ACTIVITY_LEVELS, BUDGET } from '../config.js';
 import { bmrMifflin, ageFrom, proteinGoal, budget } from '../points.js';
@@ -151,7 +151,7 @@ function profileCard() {
     ]));
     sum.append(tip('蛋白質目標會跟著最新體重自動變。體重超過理想體重（BMI 22，你是 ' + (pg.ibw || '–') + ' kg）時，不用實際體重乘，改用「調整體重」＝理想體重 + 0.4 ×（實際 − 理想），因為脂肪本身不太需要蛋白質；體重很重的人直接乘會高估很多。減重期間一般建議每公斤 1.2～1.5 g。有腎臟病的人，蛋白質要吃多少請先問醫師。'));
     { const pt = paceTip(); if (pt) sum.append(pt); }
-    { const lh = labHints(S.labs, (S.prefs || {}).meds); if (lh.kidney) sum.append(h('div.notice.small', { style: { marginTop: '6px' } }, '🩸 ' + lh.kidney)); }
+    { const lh = labHints(S.labs, (S.prefs || {}).meds); if (lh.kidney) sum.append(h('div.notice.small', { style: { marginTop: '6px' } }, pic('blood'), lh.kidney)); }
     if (b.capped) sum.append(h('div.notice.small', '你設定的速度大約每週減 ' + r2(b.wantedPct) + '%，超過安全上限（每週體重的 1%），已改用 1% 計算。'));
     sumEl.textContent = w + ' → ' + (+P.targetWeight || '–') + ' kg・每週 ' + b.poolPoints + ' 點';
   }

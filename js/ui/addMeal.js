@@ -1,6 +1,6 @@
 /* 新增／編輯一餐：拍照、文字、常用食物、完全手動，共用同一個草稿清單 */
 import { S, L, commit, commitLocal, uid } from '../state.js';
-import { h, icon, toast, tip, openSheet, closeSheet, toLocalInput, fmtPts } from './common.js';
+import { h, pic, icon, toast, tip, openSheet, closeSheet, toLocalInput, fmtPts } from './common.js';
 import { itemCard, blankItem } from './mealEditor.js';
 import { foodPicker, itemFromFood, markUsed } from './library.js';
 import { itemTotals } from '../units.js';
@@ -38,10 +38,10 @@ export function openAddMeal(o = {}) {
     sh.append(h('div.sheet-h', h('b', editing ? '編輯這一餐' : '記一餐'), h('button.link', { type: 'button', onclick: () => closeSheet() }, '關閉')));
     const inputArea = h('div');
     const tabs = h('div.seg');
-    const TABS = [['photo', 'image', '照片'], ['text', 'text', '文字'], ['library', 'star', '常用'], ['past', '', '過去']];   // 「過去」的圖示之後交 Muse／Gemini 畫
+    const TABS = [['photo', 'image', '照片'], ['text', 'text', '文字'], ['library', 'star', '常用'], ['past', '@past', '過去']];   // @ 開頭＝Gemini 畫的 PNG 圖示（pic）
     const drawTabs = () => {
       tabs.textContent = '';
-      for (const [k, ic, t] of TABS) tabs.append(h('button' + (k === mode ? '.on' : ''), { type: 'button', onclick: () => { mode = k; L.lastAddMode = k; commitLocal(); drawTabs(); drawInput(); } }, ic ? icon(ic) : '', t));
+      for (const [k, ic, t] of TABS) tabs.append(h('button' + (k === mode ? '.on' : ''), { type: 'button', onclick: () => { mode = k; L.lastAddMode = k; commitLocal(); drawTabs(); drawInput(); } }, ic ? (ic[0] === '@' ? pic(ic.slice(1)) : icon(ic)) : '', t));
     };
     const status = h('div.small', { style: { marginTop: '8px' } });
     const itemsBox = h('div', { style: { marginTop: '12px' } });

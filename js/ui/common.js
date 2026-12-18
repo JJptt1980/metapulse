@@ -42,6 +42,15 @@ export function icon(name, cls = 'i') {
   return s;
 }
 
+/** Gemini 畫的單色圖示（icons/ui/*.png，透明背景）：用 CSS mask 塗成文字顏色，深淺色主題都看得清楚 */
+export function pic(name) {
+  const s = document.createElement('span');
+  s.className = 'pic'; s.setAttribute('aria-hidden', 'true');
+  const u = 'url(icons/ui/' + name + '.png?v=' + (window.APP_VERSION || '') + ')';
+  s.style.webkitMaskImage = u; s.style.maskImage = u;
+  return s;
+}
+
 let toastTmr = null;
 export function toast(text, bad) {
   const el = $('toast'); el.textContent = text; el.className = bad ? 'bad' : ''; el.style.display = 'block';

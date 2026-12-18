@@ -1,7 +1,7 @@
 /* 身體頁「抽血檢查」卡：看某一次的每個項目（和上次比升降、超出報告參考範圍標色）、點項目看歷次數字；
  * 匯入：從 Excel 複製貼上，或拍健檢報告讓 Gemini 讀（都先列出來，確認才存） */
 import { S, L, commit, commitLocal } from '../state.js';
-import { h, icon, toast, fold, tip, openSheet, closeSheet } from './common.js';
+import { h, pic, icon, toast, fold, tip, openSheet, closeSheet } from './common.js';
 import { localDate } from '../points.js';
 import { readLabShot, shrinkImage } from '../gemini.js';
 import { labHints, parseLabTable, shotLabRecs, planLabs, applyLabs, labRows, labHistory, labName, labUnit, labFlag, refText, labSort } from '../labs.js';
@@ -30,7 +30,7 @@ export function labsCard() {
       S.labs = (S.labs || []).filter(x => x.date !== date); pick = ''; commit(); toast('已刪除 ' + md(date) + ' 的抽血記錄');
     };
     const lh = labHints(labs, (S.prefs || {}).meds);
-    for (const t of [lh.kidney, lh.glucose]) if (t) body.push(h('div.notice.small', { style: { marginBottom: '8px' } }, '🩸 ' + t));
+    for (const t of [lh.kidney, lh.glucose]) if (t) body.push(h('div.notice.small', { style: { marginBottom: '8px' } }, pic('blood'), t));
     body.push(h('div.row', { style: { gap: '10px', alignItems: 'center' } }, sel, del));
     for (const r of labRows(labs, date)) {
       const n = typeof r.val === 'number' && r.prev && typeof r.prev.val === 'number' ? Math.round((r.val - r.prev.val) * 100) / 100 : null;

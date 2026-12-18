@@ -91,7 +91,7 @@ export function openEntry(o = {}) {
 
 /* ---------- 儀器卡：收起時一行重點，右邊「＋」直接記錄 ---------- */
 function addBtn(type, label) {
-  return h('button.link.small', { type: 'button', style: { whiteSpace: 'nowrap', flexShrink: 0, minWidth: '44px', minHeight: '44px' }, onclick: ev => { ev.preventDefault(); ev.stopPropagation(); openEntry({ type }); } }, icon('plus'), ' ' + label);
+  return h('button.link', { type: 'button', style: { whiteSpace: 'nowrap', flexShrink: 0, minWidth: '72px', minHeight: '44px', padding: '0 14px', border: '1.5px solid currentColor', borderRadius: '22px' }, onclick: ev => { ev.preventDefault(); ev.stopPropagation(); openEntry({ type }); } }, icon('plus'), ' ' + label);
 }
 /** 卡片標題列：標題＋一行摘要＋按鈕；body 為展開內容（沒有就不收合） */
 function deviceCard(key, title, summary, btn, body, { force = false, accent = false } = {}) {

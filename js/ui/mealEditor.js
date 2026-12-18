@@ -29,6 +29,9 @@ export function itemCard(item, opts = {}) {
     head.append(del);
   }
   card.append(head);
+  // 只填熱量時點數會是 0（點數只看蛋白質、碳水、脂肪、纖維），提醒一行，免得以為壞掉
+  const kcalOnly = h('div.notice.one', { hidden: true }, '只填熱量算不出點數，請補蛋白質、碳水、脂肪');
+  card.append(kcalOnly);
 
   // 改了名稱：問要不要用新名稱重新估算（只改名字時，營養素不會跟著變）
   if (opts.onReanalyze) {
@@ -127,6 +130,7 @@ export function itemCard(item, opts = {}) {
   function refresh() {
     const t = itemTotals(item);
     big.textContent = t.points + ' 點';
+    kcalOnly.hidden = !(t.kcal > 0 && !(t.protein > 0 || t.carb > 0 || t.fat > 0));
     sub.textContent = fmtQty(t.finalQty, item.unit) + '・' + Math.round(t.kcal) + ' 大卡・蛋白質 ' + r1(t.protein) + ' g';   // 一行；幾份移到「份量」那裡
     conv.textContent = describe(item) + (item.unit !== 'serving' ? '・共 ' + r1(t.servings) + ' 份' : '');
     sliderTxt.textContent = '';

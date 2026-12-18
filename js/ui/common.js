@@ -54,7 +54,7 @@ let sheetClose = null;
 export const sheetBack = { fn: null };
 export function openSheet(build, onClose) {
   const sh = $('sheet'), bg = $('sheet-bg');
-  sh.textContent = '';
+  sh.textContent = ''; sh.classList.remove('tall');
   sh.append(h('div.grab'));
   build(sh);
   sh.classList.add('on'); bg.classList.add('on'); sh.scrollTop = 0;

@@ -34,6 +34,7 @@ export function openAddMeal(o = {}) {
   let hintText = ''; // 照片的補充說明（重畫拍照區時保留）
 
   openSheet(sh => {
+    sh.classList.add('tall');   // 固定高度：切分頁時內容長短不同，面板不會跟著上下跳
     sh.append(h('div.sheet-h', h('b', editing ? '編輯這一餐' : '記一餐'), h('button.link', { type: 'button', onclick: () => closeSheet() }, '關閉')));
     const inputArea = h('div');
     const tabs = h('div.seg');

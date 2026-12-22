@@ -181,3 +181,8 @@
 - 換掉的地方：斷食卡低血糖提醒的 🩸、喝水提醒的 💧、抽血頁和設定的 🩸、斷食週表打針那天的 💉；記一餐「過去」分頁補上圖示（addMeal TABS 用 '@past' 表示 PNG 圖示）。
 - 假資料 412px 檢查四個位置都正常；兩個網址都已經是 0.9.123。手機實機還沒看。
 - 還沒做：📊（點數改算法提示）、📋（貼 Excel）要「圖表」「記錄」的 Gemini 版，Claude in Chrome 還是沒連上（list_connected_browsers 是空的），等使用者在 Chrome 用新帳號登入擴充功能再畫。
+
+## 2026-12-22 圖表、記錄圖示改交總機
+- Chrome 擴充功能已經連上，但 Gemini 分頁一開就卡死（JS、截圖、重載都逾時，試 3 次），照規定停手。
+- Muse 要畫面操控，擋門規定由總機做，已寫任務單 ~/Projects/personal-hub/muse/任務單/20261222-metapulse-圖表記錄圖示.md（Muse、Gemini 各畫一份，存到 design/icon/chart-log-muse.png、chart-log-gemini.png）。收到完成單後：照 v0.9.123 的方法（ffmpeg 白轉透明、裁緊、加粗）做 icons/ui/chart.png、log.png，換掉 pace.js 的 📊、labs.js 的 📋。
+- 手機實機：X200 Pro 開了 App，但 uiautomator 讀不到網頁文字，截圖含真實健康資料所以沒看、已刪。新圖示實機外觀還沒確認。

@@ -273,3 +273,18 @@ footer .legal{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px 20px;align-ite
 .voice.clip blockquote p:nth-child(2)::after{content:"……";color:var(--mu)}
 .voice-more{margin-top:12px;min-height:44px;padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--ac);cursor:pointer}
 @media (min-width:720px) and (max-width:979px){.hero h1{font-size:46px}.hero .sub{font-size:19px}}
+
+/* 2026-12 改版：三段功能＋真截圖 */
+.hero-tags{margin-top:14px;color:var(--mu);font-size:15px;font-weight:600}
+.feat{display:grid;gap:32px;align-items:center}
+@media (min-width:860px){.feat{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px}.feat.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.shot{margin:0 auto;max-width:300px;width:100%}
+.shot.wide{max-width:460px}
+.shot img{width:100%;height:auto;border-radius:22px;border:1px solid var(--ln);box-shadow:var(--shadow);background:#fff}
+.shot figcaption{margin-top:8px;text-align:center;font-size:13px;color:var(--mu)}
+.pts{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px}
+.pts li{line-height:1.7;color:var(--tx)}
+.pts li b{display:inline-block;margin-right:8px;padding:1px 10px;border-radius:99px;background:var(--ac-soft);color:var(--ac);font-weight:800}
+.pts.small li{font-size:15px;color:var(--mu);padding-left:14px;position:relative}
+.pts.small li::before{content:"";position:absolute;left:0;top:.75em;width:6px;height:6px;border-radius:50%;background:var(--clay)}
+footer .legal span{font-size:12px}

@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MetaPulse｜你不需要每天重新開始</title>
-<meta name="description" content="MetaPulse 把飲食、斷食時間和身體數據放在同一個地方。每天記一點，用一週的節奏和 7 天平均，慢慢看懂自己的模式。不用註冊，資料存在自己的裝置。">
+<title>MetaPulse｜吃了多少、餓了多久、身體怎麼變</title>
+<meta name="description" content="MetaPulse 把飲食點數、斷食時間、體重和經期放在同一個 App。不用註冊、不用 AI 金鑰，打開就能記；資料只存在你自己的手機。">
 <meta name="theme-color" content="#405B49">
 <link rel="icon" href="../icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MetaPulse">
-<meta property="og:title" content="MetaPulse｜你不需要每天重新開始">
-<meta property="og:description" content="飲食、斷食、身體數據放在同一個地方。每天記一點，慢慢看懂自己的模式。">
+<meta property="og:title" content="MetaPulse｜吃了多少、餓了多久、身體怎麼變">
+<meta property="og:description" content="飲食、斷食、體重、經期放在同一個 App。不用註冊，打開就能記。">
 <meta property="og:url" content="https://jjptt1980.github.io/metapulse/landing/">
 <meta property="og:image" content="https://jjptt1980.github.io/metapulse/landing/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="MetaPulse｜你不需要每天重新開始">
-<meta name="twitter:description" content="飲食、斷食、身體數據放在同一個地方。每天記一點，慢慢看懂自己的模式。">
+<meta name="twitter:title" content="MetaPulse｜吃了多少、餓了多久、身體怎麼變">
+<meta name="twitter:description" content="飲食、斷食、體重、經期放在同一個 App。不用註冊，打開就能記。">
 <meta name="twitter:image" content="https://jjptt1980.github.io/metapulse/landing/og.png">
 <link rel="stylesheet" href="../fonts/jj-sans.css">
 <link rel="stylesheet" href="style.css">
@@ -40,265 +40,85 @@
 
 <main id="main">
 
-<!-- 1. Hero -->
+<!-- 1. 開頭：先講目的 -->
 <section class="hero" aria-labelledby="h-hero">
   <div class="wrap">
     <div>
-      <h1 id="h-hero" class="reveal">你不需要<br>每天重新開始。</h1>
-      <p class="sub reveal d1">一套能每天持續運轉的記錄節奏。</p>
-      <p class="aux reveal d2">飲食、斷食、身體數據放在同一個地方。每天記一點，慢慢看懂自己的模式。</p>
-      <div class="cta reveal d3">
+      <h1 id="h-hero" class="reveal">吃了多少、餓了多久、<br>身體怎麼變，<br>一個 App 記清楚。</h1>
+      <p class="aux reveal d1">女生可以一起記經期，看懂體重起伏；第一次用也不用註冊、不用設定，打開就能記。MetaPulse 幫你把每天記下來，用一週的節奏看趨勢，不靠意志力硬撐。</p>
+      <div class="cta reveal d2">
         <a class="btn pri" href="../">打開網頁版</a>
         <a class="btn ghost" href="https://github.com/JJptt1980/metapulse/releases/latest/download/MetaPulse.apk">下載 Android 版</a>
       </div>
-      <a class="more-link reveal d3" href="#loop" data-scroll>往下看怎麼運作 ↓</a>
+      <p class="hero-tags reveal d3">女生也適用・新手打開就能記・免費</p>
     </div>
     <div class="hero-art reveal d2">
       <img class="photo" src="photo-morning.jpg" width="1000" height="1000" alt="早上在窗邊喝咖啡、看手機的人（AI 生成照片）" fetchpriority="high">
     </div>
-    </div>
   </div>
 </section>
 
-<!-- 2. 為什麼難持續 -->
-<section class="sec cream" aria-labelledby="h-why">
-  <div class="wrap why">
+<!-- 2. 女生也適用 -->
+<section class="sec cream" aria-labelledby="h-women">
+  <div class="wrap feat rev">
     <div>
-      <span class="eyebrow reveal">常見的情況</span>
-      <h2 id="h-why" class="reveal">為什麼總是很難持續？</h2>
-      <ul>
-        <li class="reveal"><span>1</span>靠意志力硬撐</li>
-        <li class="reveal d1"><span>2</span>不知道自己吃了多少</li>
-        <li class="reveal d2"><span>3</span>只看體重數字</li>
-        <li class="reveal d3"><span>4</span>一次失敗就整個放棄</li>
+      <span class="eyebrow reveal">女生也適用</span>
+      <h2 id="h-women" class="reveal">經期也一起記，<br>體重起伏看得懂。</h2>
+      <p class="lead reveal d1">很多人經期前後體重會上下浮動。MetaPulse 可以記經期，在體重圖上用粉紅色標出經期和經前，比較容易看長期趨勢，不被單日數字嚇到。若週期不規則或身體不適，請問醫師。</p>
+      <ul class="pts small">
+        <li class="reveal">依你過去幾次的週期，預估下次大約哪幾天（日期是預估）。</li>
+        <li class="reveal d1">個人資料選「女」才會出現，不需要的人看不到。</li>
+        <li class="reveal d2">只是記錄和提醒，不是醫療建議。</li>
       </ul>
-      <p class="close reveal">問題通常不是不夠努力，<br>而是少了一個<b>看得見的節奏</b>。</p>
     </div>
-    <div class="broken reveal d2">
-      <svg viewBox="-40 0 400 330" role="img" aria-label="重新開始、硬撐、放棄，然後又重新開始的斷裂循環">
-        <path d="M255.3 105.0A110 110 0 1 1 105.0 64.7" fill="none" stroke="var(--ring-off)" stroke-width="10" stroke-linecap="round"/>
-        <path class="runner" d="M255.3 105.0A110 110 0 1 1 105.0 64.7" fill="none" stroke="var(--mu)" stroke-width="10" stroke-linecap="round" stroke-dasharray="36 700"/>
-        <text x="300" y="100" text-anchor="middle">重新開始</text>
-        <text x="160" y="318" text-anchor="middle">硬撐</text>
-        <text x="16" y="112" text-anchor="middle">放棄</text>
-        <text x="180" y="40" text-anchor="middle" class="sm">斷掉了</text>
-      </svg>
-    </div>
-  </div>
-</section>
-
-<!-- 3. MetaPulse 循環（內容改寫自 App 圖表頁的說明卡，公開版用字較保守） -->
-<section class="sec" id="loop" aria-labelledby="h-loop">
-  <div class="wrap">
-    <div class="loop-head">
-      <span class="eyebrow reveal">MetaPulse 循環</span>
-      <h2 id="h-loop" class="reveal">一圈六站，越轉越有底。</h2>
-      <p class="motto reveal d1">先算再吃，能等就等，<br>有動有量，天天一校。</p>
-      <p class="pun reveal d1">蒜（算）吃（吃），等（等）凍（動）涼（量），笑（校）</p>
-    </div>
-    <figure class="loop-fig reveal">
-      <img src="loop.jpg" width="1122" height="1402" loading="lazy" alt="MetaPulse 循環圖：中間是能量平衡（吃進減用掉），外圍依序是算、吃、等、動、量、校六站，下方是蛋白質和安全兩個護欄">
+    <figure class="shot wide reveal d1">
+      <img src="shot-period.jpg" width="396" height="225" loading="lazy" alt="體重圖：粉紅色直條標出經期、淡粉紅標出經前和預估">
+      <figcaption>示意畫面，非真實資料</figcaption>
     </figure>
-    <p class="loop-tap">點一站看說明</p>
-    <ol class="loop-list">
-      <li class="reveal"><span class="dot">◎</span><details><summary><span><b>能量平衡</b>吃進 − 用掉</span></summary><div class="st"><p class="meme">「能量不會憑空消失，只會轉移到你的肚子」</p><p>長期體重怎麼走，看的是吃進和用掉的熱量差多少。這一圈的每一站，都是在把這兩個數字估得更準。</p><p class="ex">例：1 公斤體重平均約 7,700 大卡（估算）。</p></div></details></li>
-      <li class="reveal"><span class="dot">1</span><details><summary><span><b>算</b>每天預算和 7 天存摺</span></summary><div class="st"><p class="meme">「今天吃多不要慌，存摺幫你扛一扛」</p><p>用公式估你一天大概用掉多少熱量，換成點數（1 點約 40 大卡）。預算用一整週來算，今天多吃一點，其他天調回來就好。</p><p class="ex">公式對個人常差 10～20%，所以後面還有「量」和「校」。</p></div></details></li>
-      <li class="reveal"><span class="dot">2</span><details><summary><span><b>吃</b>每一餐換成點數</span></summary><div class="st"><p class="meme">「蛋白質打折，油炸加價」</p><p>拍照或打字記下來，App 依蛋白質、醣類、脂肪、纖維估算點數。蛋白質比較耐餓，消化時也花比較多熱量，所以同樣熱量，蛋白質算得比較便宜。</p><p class="ex">例：一個雞胸便當約 14 點（估算）。</p></div></details></li>
-      <li class="reveal"><span class="dot">3</span><details><summary><span><b>等</b>自己決定的斷食時間</span></summary><div class="st"><p class="meme">「肚子會叫，但它會自己安靜」</p><p>什麼時候開始、結束，都由你決定；App 幫你計時、提醒，也說明這段時間身體一般會經過哪些階段（只是一般狀況，每個人不一樣）。</p><p class="ex">斷食不會讓熱量消失；有慢性病或長期用藥的人，請先問醫師。</p></div></details></li>
-      <li class="reveal"><span class="dot">4</span><details><summary><span><b>動</b>運動加回點數</span></summary><div class="st"><p class="meme">「運動加分打七五折，手錶很會灌水」</p><p>記運動，或在 Android 從 Health Connect 自動匯入。消耗會換成可以多吃的點數，但只算 75%，因為手錶和公式通常估得偏多。</p><p class="ex">App 也會提醒你，每週留兩次給肌力訓練。</p></div></details></li>
-      <li class="reveal"><span class="dot">5</span><details><summary><span><b>量</b>看趨勢，不看單日</span></summary><div class="st"><p class="meme">「體重不會說謊，只是很愛灌水」</p><p>每天的體重會因為水分、鹽分差 1～2 公斤。App 把跳動抹平成一條趨勢線。</p><p class="ex">一天多 1 公斤水分，趨勢只動 0.1 公斤。</p></div></details></li>
-      <li class="reveal"><span class="dot">6</span><details><summary><span><b>校</b>用記錄反推消耗</span></summary><div class="st"><p class="meme">「公式猜你，記錄懂你」</p><p>記錄夠完整後，App 用最近 28 天吃了多少、體重怎麼走，反推你一天大概用掉多少。要不要改用這個數字算預算，由你決定。</p></div></details></li>
-    </ol>
-    <p class="loop-back">↺「校」完，再回到「算」</p>
-    <div class="guards">
-      <div class="guard reveal"><b>護欄・蛋白質</b><p>依身高體重估算每天的蛋白質目標，提醒你吃夠。</p></div>
-      <div class="guard reveal d1"><b>護欄・安全</b><p>只提醒、不擋你：吃太少、斷食太久、體重變化太快時會提醒，必要時建議找醫師。</p></div>
-    </div>
   </div>
 </section>
 
-<!-- 4. 三種記錄 -->
-<section class="sec cream" aria-labelledby="h-three">
-  <div class="wrap">
-    <span class="eyebrow reveal">三種記錄</span>
-    <h2 id="h-three" class="reveal">飲食、時間、身體，<br>放在同一張圖裡看。</h2>
-    <img class="banner reveal" src="photo-dinner.jpg" width="1400" height="1400" loading="lazy" alt="晚上在家用手機替晚餐拍照記錄的人（AI 生成照片）">
-    <div class="cards">
-      <article class="card reveal">
-        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v6M5 3v6M17 3c-2 2-2 6 0 8v10"/></svg></div>
-        <h3>飲食</h3>
-        <div class="num"><span data-count="12.5" data-dec="1">12.5</span><small>點</small></div>
-        <div class="cap">今日剩餘（估算・示意）</div>
-        <ul><li>點數制，熱量與營養素都是估算</li><li>7 天點數池，看一週的節奏</li><li>今日剩餘與存摺</li><li>常用食物庫</li></ul>
-      </article>
-      <article class="card reveal d1">
-        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>
-        <h3>時間</h3>
-        <div class="num"><span data-count="16">16</span><small>小時</small></div>
-        <div class="cap">自己設定的時間安排（示意）</div>
-        <ul><li>自己按開始、結束，App 幫你計時</li><li>可選 16:8、18:6、20:4、一天一餐，或自由安排</li><li>進食窗口提醒</li></ul>
-      </article>
-      <article class="card reveal d2">
-        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg></div>
-        <h3>身體</h3>
-        <div class="num"><span data-count="68.4" data-dec="1">68.4</span><small>kg</small></div>
-        <div class="cap">體重 7 天平均（示意）</div>
-        <ul><li>體重、體組成、血壓趨勢圖</li><li>Omron 資料可經 Health Connect 或 CSV 匯入</li><li>Health Connect（Android）</li><li>用藥與注射提醒</li></ul>
-      </article>
-    </div>
-    <p class="note-demo reveal">卡片上的數字是示意，非真實資料</p>
-  </div>
-</section>
-
-<!-- 5. App 畫面 -->
-<section class="sec" aria-labelledby="h-show">
-  <div class="wrap show">
-    <div class="phone reveal" id="phone" aria-roledescription="輪播" aria-label="App 示意畫面">
-      <div class="screen">
-        <div class="bar"></div>
-        <div class="hd"><b>MetaPulse</b><span>示意畫面</span></div>
-        <div class="slides">
-          <div class="slide on" role="group" aria-label="第 1 張：今日點數">
-            <div class="m-card">
-              <div class="m-row"><span class="t">今日剩餘</span><span class="m-mu">存摺 <b class="m-ac">+6.5</b> 點</span></div>
-              <div class="m-row" style="margin-top:4px"><span class="m-big m-ac">12.5<small style="font-size:14px"> 點</small></span><span class="m-mu">預算 38 點</span></div>
-              <div class="m-bar"><i style="width:67%"></i></div>
-              <div class="m-mu" style="margin-top:6px">已吃 25.5 點（估算）</div>
-            </div>
-            <div class="m-card">
-              <div class="t" style="margin-bottom:4px">今天的飲食</div>
-              <div class="m-item"><span>08:10 蛋餅＋無糖豆漿</span><b>9 點</b></div>
-              <div class="m-item"><span>12:30 雞腿便當</span><b>14 點</b></div>
-              <div class="m-item"><span>15:40 拿鐵</span><b>2.5 點</b></div>
-            </div>
-            <div class="m-card"><div class="m-row"><span class="t">運動</span><span class="m-mu">快走 30 分鐘・加回 3 點</span></div></div>
-          </div>
-          <div class="slide" role="group" aria-label="第 2 張：斷食計時">
-            <div class="m-card" style="text-align:center">
-              <div class="t" style="text-align:left">斷食中</div>
-              <svg viewBox="0 0 200 200" width="180" height="180" style="margin:6px auto" aria-hidden="true">
-                <circle cx="100" cy="100" r="80" fill="none" stroke="#e3e7e4" stroke-width="14"/>
-                <circle cx="100" cy="100" r="80" fill="none" stroke="#0f7b5f" stroke-width="14" stroke-linecap="round" stroke-dasharray="502.7" stroke-dashoffset="62.8" transform="rotate(-90 100 100)"/>
-                <text x="100" y="86" text-anchor="middle" font-size="12" fill="#66726c">還剩</text>
-                <text x="100" y="116" text-anchor="middle" font-size="32" font-weight="800" fill="#17201c">2:00</text>
-                <text x="100" y="138" text-anchor="middle" font-size="12" fill="#66726c">已斷食 14:00</text>
-              </svg>
-              <div class="m-mu">20:30 開始 → 12:30 結束</div>
-              <div class="m-mu">時間安排：16:8</div>
-            </div>
-            <div class="m-card"><div class="m-row"><span class="t">進食窗口</span><span class="m-mu">12:30–20:30</span></div></div>
-          </div>
-          <div class="slide" role="group" aria-label="第 3 張：體重趨勢">
-            <div class="m-card">
-              <div class="m-row"><span class="t">體重</span><span class="m-mu">7 天平均</span></div>
-              <div class="m-big" style="margin-top:4px">68.4<small style="font-size:14px;color:#66726c"> kg</small></div>
-              <svg viewBox="0 0 250 100" style="margin-top:8px" aria-hidden="true">
-                <g fill="#0f7b5f" fill-opacity=".25">
-                  <circle cx="10" cy="40" r="3"/><circle cx="27" cy="32" r="3"/><circle cx="44" cy="46" r="3"/><circle cx="61" cy="38" r="3"/><circle cx="78" cy="30" r="3"/><circle cx="95" cy="48" r="3"/><circle cx="112" cy="42" r="3"/><circle cx="129" cy="50" r="3"/><circle cx="146" cy="40" r="3"/><circle cx="163" cy="56" r="3"/><circle cx="180" cy="48" r="3"/><circle cx="197" cy="58" r="3"/><circle cx="214" cy="50" r="3"/><circle cx="231" cy="60" r="3"/>
-                </g>
-                <polyline fill="none" stroke="#0f7b5f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="10,38 44,39 78,38 112,42 146,45 180,49 214,53 240,55"/>
-              </svg>
-              <div class="m-mu">淡色點是每天，粗線是 7 天平均</div>
-            </div>
-            <div class="m-card">
-              <div class="m-row"><span class="t">血壓</span><span class="m-mu">7 天平均</span></div>
-              <div class="m-big" style="font-size:24px;margin-top:4px">118 / 76<small style="font-size:13px;color:#66726c"> mmHg</small></div>
-            </div>
-          </div>
-        </div>
-        <div class="tabs-m"><span class="on">飲食運動</span><span>身體</span><span>圖表</span><span>設定</span></div>
-      </div>
-    </div>
+<!-- 3. 新手友善＋隱私 -->
+<section class="sec" aria-labelledby="h-easy">
+  <div class="wrap feat">
+    <figure class="shot reveal">
+      <img src="shot-food.jpg" width="412" height="700" loading="lazy" alt="記一餐：搜尋「白飯」，從內建食物庫加入">
+      <figcaption>示意畫面，非真實資料</figcaption>
+    </figure>
     <div>
-      <span class="eyebrow reveal">App 畫面</span>
-      <h2 id="h-show" class="reveal">打開就知道，<br>今天還剩多少。</h2>
-      <p class="lead reveal d1">今日剩餘點數、存摺、斷食計時和體重趨勢，打開第一頁就看得到。</p>
-      <p class="demo-tag reveal d1">示意畫面，非真實資料</p>
-      <div class="reveal d2">
-        <div class="dots" role="tablist" aria-label="切換示意畫面">
-          <button type="button" role="tab" aria-current="true" aria-label="今日點數"></button>
-          <button type="button" role="tab" aria-current="false" aria-label="斷食計時"></button>
-          <button type="button" role="tab" aria-current="false" aria-label="體重趨勢"></button>
-        </div>
-        <p class="dots-label" id="dotsLabel">今日點數</p>
-      </div>
-      <p class="ai reveal d2">可選用 Google Gemini 估算食物營養（要先免費申請一組 Gemini 金鑰）。</p>
+      <span class="eyebrow reveal">新手友善</span>
+      <h2 id="h-easy" class="reveal">第一次用，<br>打開就能記。</h2>
+      <p class="lead reveal d1">不用註冊，也不用先填一堆設定。身高體重有空再填，填了就能算每天大概可以吃多少。</p>
+      <ul class="pts">
+        <li class="reveal"><b>食物庫</b>可以下載 2,213 種食材資料（衛福部食藥署，約 200 KB，下載一次），之後沒網路也能查。</li>
+        <li class="reveal d1"><b>拍照估算</b>想更省事的話（可選），自己申請一組免費的 Google Gemini 金鑰（像一組通行碼），就能拍照或打字估算。</li>
+        <li class="reveal d2"><b>資料在你手上</b>沒有伺服器、沒有帳號、沒有廣告和追蹤。記錄平常只存在你的手機；只有你自己按下備份到 Google Drive、或交給 AI 時，才會送出去。</li>
+      </ul>
     </div>
   </div>
 </section>
 
-<!-- 6. 隱私 -->
-<div class="wrap privacy-wrap">
-<section class="privacy reveal" aria-labelledby="h-priv">
-  <div class="priv-head">
+<!-- 4. 每天打開看什麼 -->
+<section class="sec cream" aria-labelledby="h-today">
+  <div class="wrap feat">
+    <figure class="shot reveal">
+      <img src="shot-today.jpg" width="412" height="474" loading="lazy" alt="App 今天頁：斷食計時圈、今日剩餘點數、記一餐按鈕">
+      <figcaption>示意畫面，非真實資料</figcaption>
+    </figure>
     <div>
-      <span class="eyebrow">隱私</span>
-      <h2 id="h-priv" style="font-size:clamp(26px,5.6vw,40px);font-weight:800">不用註冊，<br>資料存在你自己的裝置。</h2>
-      <p class="lead">MetaPulse 沒有自己的伺服器，所以也沒有地方可以收集你的資料。</p>
+      <span class="eyebrow reveal">每天打開</span>
+      <h2 id="h-today" class="reveal">一打開，就看到<br>今天大概還剩多少。</h2>
+      <ul class="pts">
+        <li class="reveal"><b>吃</b>每一餐換成點數（1 點約 40 大卡，估算），預算用一整週來算，不用每天斤斤計較。</li>
+        <li class="reveal d1"><b>等</b>斷食自己按開始、結束，App 幫你計時，說明這段時間身體一般會經過哪些階段。</li>
+        <li class="reveal d2"><b>量</b>體重、血壓看 7 天趨勢，不被單日的水分起伏嚇到。</li>
+        <li class="reveal d3"><b>體重卡住時</b>把吃多少、斷食多久、體重變化，最近 4 週和前 4 週並排比；想問的話，可以一鍵交給你自己常用的 AI（可選）。</li>
+      </ul>
     </div>
-    <img class="priv-photo" src="photo-home.jpg" width="1000" height="1000" loading="lazy" alt="在家沙發上蓋著毯子看手機的人（AI 生成照片）">
-  </div>
-  <div class="p-grid">
-    <div class="p-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M3 3l18 18"/></svg>
-      <h3>沒有伺服器</h3><p>記錄存在你的手機或電腦裡。</p>
-    </div>
-    <div class="p-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
-      <h3>不用帳號</h3><p>打開就能用，不用註冊或登入。</p>
-    </div>
-    <div class="p-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
-      <h3>沒有廣告和追蹤</h3><p>頁面裡沒有廣告，也沒有追蹤程式。</p>
-    </div>
-    <div class="p-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H7z"/><path d="M12 11v5M9.5 13.5 12 11l2.5 2.5"/></svg>
-      <h3>備份到自己的 Drive</h3><p>可選擇備份到你自己的 Google Drive，放在只有 App 能讀寫的隱藏資料夾。</p>
-    </div>
-  </div>
-  <p class="lead" style="margin-top:24px;font-size:15px">照片只用來辨識，辨識完就不保存（除非你自己開啟「保留小縮圖」）。</p>
-</section>
-</div>
-
-<!-- 7. 每天一點點 -->
-<section class="sec cream" aria-labelledby="h-tl">
-  <div class="wrap">
-    <span class="eyebrow reveal">每天一點點</span>
-    <h2 id="h-tl" class="reveal">改變，來自每天<br>一點點的累積。</h2>
-    <ol class="tl" id="tl">
-      <li><b>第 1 天</b><span>開始記錄第一餐。</span></li>
-      <li><b>第 7 天</b><span>看到第一份週報。</span></li>
-      <li><b>第 14 天</b><span>開始看出飲食和時間的關係。</span></li>
-      <li><b>第 30 天</b><span>7 天平均線慢慢成形，更了解自己的節奏。</span></li>
-      <li><b>之後</b><span>持續記錄、持續調整。</span></li>
-    </ol>
   </div>
 </section>
 
-<!-- 7-2. 使用者心得
-  新增一則：複製一個 <figure class="voice">…</figure> 貼在最後面，改內容、稱呼和使用時間。
-  只放對方同意公開、已拿掉個資、用字符合廣宣規則（無減重或療效宣稱）的心得。 -->
-<section class="sec" id="voices" aria-labelledby="h-voices">
-  <div class="wrap">
-    <span class="eyebrow reveal">使用者心得</span>
-    <h2 id="h-voices" class="reveal">它給我的，是一種安心。</h2>
-    <div class="voices">
-      <figure class="voice reveal">
-        <blockquote>
-          <p>生活裡常聽到各種飲食和斷食的建議，但真的要做，以前我都沒把握。現在別人建議我吃什麼，App 裡的 AI 會幫我估算點數；我想斷食多久，它幫我計時、提醒，也讓我知道斷食時一般會經過哪些階段；要回診時，也知道該帶哪些記錄去問醫生。</p>
-          <p>以前我常擔心：這樣做代謝會不會變差？肌肉會不會流失？不餓的時候不吃行不行？餓了要吃多少、吃什麼才不會打亂這個階段？現在每天的記錄都留著，有疑問就帶去問醫生，心裡踏實多了，也開始對每一天有了期待。</p>
-          <p>用了一個禮拜，我自己覺得生活和身體的節奏都順了不少。</p>
-          <p>對我來說，重點不是靠它改變了多少，而是它陪我照自己選的方向，一步一步往前走。</p>
-        </blockquote>
-        <figcaption>— 使用者 J 君・使用一週</figcaption>
-      </figure>
-    </div>
-    <p class="voice-note">個人使用感受，不代表每個人都有相同效果。</p>
-    <p class="voice-share"><a class="btn ghost" href="https://www.facebook.com/1466948699840024" target="_blank" rel="noopener">分享你的心得</a></p>
-  </div>
-</section>
-
-<!-- 8. 收尾 -->
+<!-- 5. 收尾 -->
 <section class="end" aria-labelledby="h-end">
   <div class="wrap">
     <h2 id="h-end" class="reveal">不用跟自己的身體對抗。</h2>
@@ -307,7 +127,7 @@
       <a class="btn pri" href="../">打開網頁版</a>
       <a class="btn ghost" href="https://github.com/JJptt1980/metapulse/releases/latest/download/MetaPulse.apk">下載 Android 版</a>
     </div>
-    <p class="ios reveal d3">iPhone：用 Safari 打開網頁版，<br>再按「分享 → 加入主畫面」。</p>
+    <p class="ios reveal d3">iPhone：用 Safari 打開網頁版，按「分享 → 加入主畫面」。</p>
   </div>
 </section>
 
@@ -319,12 +139,13 @@
       <b>健康提醒</b>
       <ul>
         <li>MetaPulse 是個人記錄與趨勢檢視工具，不是醫療器材，不提供診斷、治療或用藥建議；點數、熱量與營養素都是估算。</li>
-        <li>每個人的健康狀況與飲食需求不同，斷食或飲食調整應依個人狀況進行。</li>
+        <li>每個人的健康狀況與飲食需求不同，斷食或飲食調整應依個人狀況進行。經期記錄與預估只是參考。</li>
         <li>孕婦、哺乳中、未成年人、有飲食失調病史、糖尿病患者、使用降血糖藥物或其他長期用藥者，請先諮詢醫師或營養師；身體不適請立即就醫。</li>
       </ul>
     </div>
     <div class="legal">
       <a href="../privacy.html">隱私權政策</a>
+      <span>食物資料：衛福部食藥署「食品營養成分資料集」（政府資料開放授權條款第 1 版）</span>
       <a href="https://www.facebook.com/1466948699840024" target="_blank" rel="noopener">問題回報／分享心得</a>
       <a href="https://jjptt1980.github.io/">作者首頁</a>
       <span>© MetaPulse</span>

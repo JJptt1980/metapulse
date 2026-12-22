@@ -1,6 +1,6 @@
 /* 推薦這週吃什麼：底部面板。只看不記錄；上一次的結果存在這支手機（L.recipe），按「重新推薦」才再問 AI */
 import { S, L, plan, commitLocal } from '../state.js';
-import { h, icon, fold, startClosed, tip, fmtPts, openSheet, closeSheet, sheetBack, toast, WD } from './common.js';
+import { h, pic, icon, fold, startClosed, tip, fmtPts, openSheet, closeSheet, sheetBack, toast, WD } from './common.js';
 import { localDate } from '../points.js';
 import { RECIPE_OPTS, recipeContext, fallbackPlan, cleanPlan, cleanDetail, priceSearchUrl } from '../recipe.js';
 import { recipePlan, dishDetail } from '../gemini.js';
@@ -141,4 +141,4 @@ export function openRecipe() {
 
 /** 今天頁「今天剩餘」卡裡的入口 */
 /** 飲食運動頁按鈕列的第三顆：推薦這週吃什麼 */
-export const recipeButton = () => h('button.ghost.cta', { type: 'button', title: '推薦這週吃什麼', onclick: () => openRecipe() }, icon('star'), '推薦');
+export const recipeButton = () => h('button.ghost.cta', { type: 'button', title: '推薦這週吃什麼', onclick: () => openRecipe() }, pic('recipe'), '推薦');

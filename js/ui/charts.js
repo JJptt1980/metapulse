@@ -1,6 +1,7 @@
 /* 圖表分頁：移植同步版的圖表（體重、劑量與殘留、血壓、BMI、體組成、身體年齡／基礎代謝）
  * Chart.js 4.4.1 在第一次開啟圖表頁時才從 cdnjs 載入。圖表卡片可收合，收起來的不畫。 */
 import { periodBands } from '../periods.js';
+import { plateauText } from '../plateau.js';
 import { S, L, commitLocal, plan } from '../state.js';
 import { h, fold, pills, toast, tip, setFolds } from './common.js';
 import { aiName, copyText, shareToAi, openAi } from './aishare.js';
@@ -589,10 +590,23 @@ function aiCard(range, bpv) {
     const opened = openAi();
     msg.textContent = (ok ? '文字已複製' : '請在下面的框裡全選後複製') + (blob ? '，圖片已下載' : '') + '。' + (opened ? '已打開 ' + ai + '，' : '到你的 AI ') + '貼上文字' + (blob ? '、附上圖片' : '') + '再送出。';
   };
+  // 停滯期：只比最近 4 週和前 4 週，請 AI 給這週就能做的調整
+  const pla = h('button.ghost.full', { type: 'button', style: { marginTop: '8px' } }, '停滯期：問 ' + aiName() + ' 怎麼突破');
+  pla.onclick = async () => {
+    const t = plateauText(S, localDate(new Date()), 4);
+    ta.value = t; ta.style.display = '';
+    const ok = await copyText(t, ta);
+    const r = await shareToAi(t, null, '');
+    if (r === 'shared') { msg.textContent = '請在分享清單選 ' + aiName() + '。'; return; }
+    if (r === 'cancel') { msg.textContent = '已取消分享。' + (ok ? '文字已複製，可以自己貼到 AI。' : ''); return; }
+    const opened = openAi();
+    msg.textContent = (ok ? '已複製最近 4 週和前 4 週的比較' : '請在下面的框裡全選後複製') + '。' + (opened ? '已打開 ' + aiName() + '，' : '到你的 AI ') + '貼上再送出。';
+  };
+  const plaTip = tip('「停滯期」只比較最近 4 週和前 4 週：體重、每天吃多少（熱量、點數、蛋白質、碳水、脂肪、纖維）、斷食、運動、劑量和副作用，請 AI 找出最近變了什麼，給 3～5 個這週就能做的調整，不會重講整體減了多少。AI 的建議只是參考，用藥和劑量請問醫師。裡面有你的健康資料，傳出去前請自己評估隱私。');
   return h('div.card', fold('chart-ai', h('h2', { style: { margin: 0 } }, '回診報告'), [h('div', { style: { marginTop: '10px' } },
     weeksPick,
     h('label.row.one', { style: { color: 'var(--tx)', marginTop: '10px', fontSize: '15px' } }, withPrompt, '給 AI：加說明、完整數據和圖表'),
-    sum, shot, aiTip, msg, ta, img, imgBtns)], { open: false }));
+    sum, pla, shot, aiTip, plaTip, msg, ta, img, imgBtns)], { open: false }));
 }
 
 /** 圖表順序：身體變化 → 用藥 → 斷食與飲食 → 血壓（飲食・運動・用藥、長期攝取指數另外排在斷食後面） */

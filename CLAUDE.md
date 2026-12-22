@@ -80,6 +80,8 @@ There is no build or lint step. Tests import the pure modules in `js/` directly.
 
 - `periods.js` / `ui/periods.js`: menstrual periods (`S.periods`, synced; ids `pd<date>-<random>` so a re-added date isn't eaten by an old tombstone; dedup by date). Only shown when 性別 is 女 (settings → profile fold). Average cycle from the last 6 gaps within 15–45 days, else 28 days / 5 days (`config.js` `PERIOD`); predicts the next 3. The weight chart paints vertical pink bands (`xbands` in `refPlugin`): period, the week before, and predictions. Estimates only, never medical advice.
 
+- `plateau.js`: 「停滯期」 compare. `plateauCompare` puts the last 4 weeks next to the 4 weeks before (weight change within each window, daily food on logged days, fasting, exercise, strength, dose, side effects); `plateauText` adds an AI prompt asking only about recent changes. The charts tab 「回診報告」 card has the button 「停滯期：問 AI 怎麼突破」.
+
 - `relaycore.js` / `relay.js` / `ui/relay.js`: backup sync when Drive fails (settings 「備案同步」, off until the user sets a sync password). PBKDF2 → AES-GCM key and ntfy topic; only changed records (diff against `L.relay.snap`), gzip, encrypted, 3000-char chunks; outbox `L.relay.out` sent to every host in `L.relay.hosts` (default ntfy.envs.net + ntfy.adminforge.de), retried every 2 min for up to 12 h; polling reads every host and dedups by chunk id. Never send diagnostics.
 
 **State** (`state.js`, `storage.js`):

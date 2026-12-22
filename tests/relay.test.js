@@ -14,7 +14,7 @@ test('加密後解得回來；密碼不對解不開；密文看不到原文', as
   const k = await deriveKeys('pw1'), k2 = await deriveKeys('pw2');
   const obj = { entries: [{ id: 'e1', date: '2026-01-01', wt: 80.5, dose: 5 }] };
   const s = await seal(obj, k.keyB64);
-  assert.ok(!s.includes('wt') && !s.includes('80.5'));
+  assert.ok(!s.includes('"wt"') && !s.includes('80.5'));   // 密文是 base64，沒有引號和小數點；只查 wt 兩個字母會偶爾碰巧出現
   assert.deepEqual(await open(s, k.keyB64), obj);
   await assert.rejects(open(s, k2.keyB64));
 });

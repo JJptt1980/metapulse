@@ -141,4 +141,4 @@ export function openRecipe() {
 
 /** 今天頁「今天剩餘」卡裡的入口 */
 /** 飲食運動頁按鈕列的第三顆：推薦這週吃什麼 */
-export const recipeButton = () => h('button.ghost.cta', { type: 'button', title: '推薦這週吃什麼', onclick: () => openRecipe() }, pic('recipe'), '推薦');
+export const recipeButton = () => h('button.ghost.cta', { type: 'button', title: '推薦這週吃什麼', onclick: () => openRecipe() }, pic('recipe'), '下餐推薦');

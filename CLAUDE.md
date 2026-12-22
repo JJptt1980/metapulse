@@ -82,6 +82,8 @@ There is no build or lint step. Tests import the pure modules in `js/` directly.
 
 - `plateau.js`: 「停滯期」 compare. `plateauCompare` puts the last 4 weeks next to the 4 weeks before (weight change within each window, daily food on logged days, fasting, exercise, strength, dose, side effects); `plateauText` adds an AI prompt asking only about recent changes. The charts tab 「回診報告」 card has the button 「停滯期：問 AI 怎麼突破」; when `plateau` is true the today tab shows a one-line bar (✕ hides it for 7 days, `L.plateauHide`), both via `askPlateau` in `ui/aishare.js`.
 
+- `foodpack.js`: the optional built-in food database (「內建食物庫」), an install pack the user downloads from the 常用 tab of 記一餐 (`data/tw-foods.json`, about 200 KB, built by `tools/build-tw-foods.py` from the FDA 食品營養成分資料集, 政府資料開放授權條款第1版; credit the source wherever it shows). Stored on the device in IndexedDB `metapulse-foodpack`, never synced or backed up. Rows are per 100 g; `packItem` makes a gram-based meal item. Remove it in settings → 常用食物庫.
+
 - `relaycore.js` / `relay.js` / `ui/relay.js`: backup sync when Drive fails (settings 「備案同步」, off until the user sets a sync password). PBKDF2 → AES-GCM key and ntfy topic; only changed records (diff against `L.relay.snap`), gzip, encrypted, 3000-char chunks; outbox `L.relay.out` sent to every host in `L.relay.hosts` (default ntfy.envs.net + ntfy.adminforge.de), retried every 2 min for up to 12 h; polling reads every host and dedups by chunk id. Never send diagnostics.
 
 **State** (`state.js`, `storage.js`):

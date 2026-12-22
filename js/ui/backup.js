@@ -225,10 +225,10 @@ export function syncCard() {
   function draw() {
     const em = driveEmail();
     const hc = L.lastHC ? '・HC ' + fmtAt(L.lastHC.at) : '';
-    sumEl.textContent = (linked() ? (em || 'Google Drive 已連線') + (L.lastBackup ? '・' + ago(L.lastBackup) + '存檔' : '') : 'Google Drive 尚未連線') + hc;
-    sumEl.style.color = linked() ? '' : 'var(--warn)';
+    sumEl.textContent = (linked() ? (em || 'Google Drive 已連線') + (L.lastBackup ? '・' + ago(L.lastBackup) + '存檔' : '') : '只存在這支手機・可連 Google Drive 備份') + hc;
+    sumEl.style.color = '';
     driveSum.textContent = linked() ? (L.lastBackup ? ago(L.lastBackup) + '存檔' : '已連線') : '尚未連線';
-    acct.textContent = linked() ? driveStatus().replace(/（點這裡.*?）/, '') : '連線後，每次修改都自動存到雲端';
+    acct.textContent = linked() ? driveStatus().replace(/（點這裡.*?）/, '') : '沒連的話，換手機或手機壞了，記錄會不見';
     main.textContent = linked() ? (ready() ? '立即同步' : '重新登入 Google Drive') : '連線 Google Drive';
     acctBtns.style.display = linked() ? '' : 'none';
   }

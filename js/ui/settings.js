@@ -4,13 +4,14 @@ import { h, pic, icon, toast, fold, pills, val, $, section, sumLine, kvTable, se
 import { aiSelect, aiName, askAiForKey } from './aishare.js';
 import { ACTIVITY_LEVELS, BUDGET } from '../config.js';
 import { bmrMifflin, ageFrom, proteinGoal, budget } from '../points.js';
-import { libraryManager } from './library.js';
+import { libraryManager, packManager } from './library.js';
 import { itemCard } from './mealEditor.js';
 import { analyzeMeal, listModels, DEFAULT_MODELS } from '../gemini.js';
 import { syncCard } from './backup.js';
 import { paceTip } from './pace.js';
 import { labHints } from '../labs.js';
 import { dangerCard } from './reset.js';
+import { linked } from '../drive.js';
 import { medsSettings } from './meds.js';
 import { soundSettings } from './sounds.js';
 import { WEEK_MODES } from '../ledger.js';
@@ -280,31 +281,26 @@ function prefsCard() {
 export function renderSettings(root) {
   root.textContent = '';
   sectionBudget.left = 1;
-  root.append(foldAllBtn(root), syncCard(), profileCard(), fastSettings(), medsSettings(), aiCard(),
-    (() => { const sl = sumLine(); sl.textContent = S.foodLibrary.length ? S.foodLibrary.length + ' 項' : '還沒有常用食物'; return section('lib', '常用食物庫', sl, [libraryManager(itemCard)]); })(),
+  // 12-22 使用者：設定要簡單、不嚇人。最上面只放個人資料；其他收進「進階功能」，有需要再開
+  const sync = syncCard();
+  const meds = medsSettings();   // L.remindOut：「提醒與通知」放在外面（評審 AMD 建議，試用版可切換）
+  const adv = h('div', { hidden: !L.advOpen, style: { marginTop: '12px' } }, sync, fastSettings(), ...(L.remindOut ? [] : [meds]), aiCard(),
+    (() => { const sl = sumLine(); sl.textContent = S.foodLibrary.length ? S.foodLibrary.length + ' 項' : '還沒有常用食物'; return section('lib', '常用食物庫', sl, [libraryManager(itemCard), packManager()]); })(),
     prefsCard(),
-    (() => { const sl = sumLine(); sl.textContent = '教學・名詞說明・免責聲明・清除資料'; return section('other', '其他', sl, [
+    (() => { const sl = sumLine(); sl.textContent = '教學・名詞說明・免責聲明'; return section('other', '其他', sl, [
       h('a.one', { href: 'quickstart.html', style: { display: 'block', margin: '4px 0 8px', color: 'var(--ac-tx)', fontWeight: 600 } }, '快速入手教學 ›'),
       fold('other-glossary', h('span.small', '名詞說明'), [glossaryList()]),
-      fold('other-legal', h('span.small', '關於本 app 與免責聲明'), [h('div', { style: { marginTop: '8px' } }, legal())]),
-      dangerCard()]); })(),
+      fold('other-legal', h('span.small', '關於本 app 與免責聲明'), [h('div', { style: { marginTop: '8px' } }, legal())])]); })(),
+    (() => { const sl = sumLine(); sl.textContent = '要重新開始時才用'; return section('danger', '清除資料', sl, [dangerCard()]); })());
+  const arrow = h('span.chev' + (L.advOpen ? '.up' : ''));
+  const advBtn = h('button.card', { type: 'button', 'aria-expanded': String(!!L.advOpen), style: { display: 'flex', alignItems: 'center', gap: '8px', width: '100%', textAlign: 'left', minHeight: '56px', marginBottom: 0 },
+    onclick: () => { L.advOpen = !L.advOpen; commitLocal(); adv.hidden = !L.advOpen; arrow.classList.toggle('up', !!L.advOpen); advBtn.setAttribute('aria-expanded', String(L.advOpen)); } },
+    h('div.grow', h('h2', { style: { margin: 0 } }, '進階功能'), h('div.small.mu.one', { style: { marginTop: '2px', fontWeight: 400 } }, '有需要再開：備份匯入、斷食、提醒、AI、外觀')), arrow);
+  const store = h('button.link.small.one', { type: 'button', style: { display: 'block', width: '100%', textAlign: 'left', minHeight: '44px', color: 'var(--mu)', fontWeight: 400 },
+    onclick: () => { if (!L.advOpen) advBtn.click(); const d = sync.querySelector('details'); if (d) d.open = true; sync.scrollIntoView({ block: 'start', behavior: 'smooth' }); } },
+    linked() ? '記錄已備份到 Google Drive ›' : '記錄存在這支手機・要備份再連 Google Drive ›');
+  root.append(profileCard(), ...(L.remindOut ? [meds] : []), store, advBtn, adv,
     h('p.mu.small.one', { style: { textAlign: 'center', margin: '18px 0 6px' } }, '覺得好用？', h('a', { href: 'https://ko-fi.com/jjptt1980', target: '_blank', rel: 'noopener', style: { color: 'var(--ac-tx)' } }, '請我喝杯咖啡'), '（自願）'));
-}
-
-/** 一鍵全部展開／收起：展開只開大卡片，收起連卡片裡的小區塊一起收 */
-function foldAllBtn(root) {
-  const tops = () => root.querySelectorAll(':scope > .card > details');
-  const btn = h('button.link.small', { type: 'button' });
-  const sync = () => { btn.textContent = [...tops()].some(d => d.open) ? '全部收起' : '全部展開'; };
-  btn.onclick = () => {
-    if (btn.textContent === '全部收起') setFolds(root.querySelectorAll('details'), false);
-    else setFolds(tops(), true);
-    sync();
-  };
-  if (!root.dataset.foldSync) { root.dataset.foldSync = 1; root.addEventListener('toggle', () => root.__foldSync?.(), true); }
-  root.__foldSync = sync;
-  setTimeout(sync, 0);
-  return h('div.one', { style: { textAlign: 'right', margin: '-4px 4px 6px' } }, btn);
 }
 
 /** 首次開啟的免責聲明 */

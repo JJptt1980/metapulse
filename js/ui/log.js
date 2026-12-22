@@ -96,15 +96,16 @@ function addBtn(type, label) {
 }
 /** 卡片標題列：標題＋一行摘要＋按鈕；body 為展開內容（沒有就不收合） */
 function deviceCard(key, title, summary, btn, body, { force = false, accent = false } = {}) {
+  // 右邊一律有東西：要跳出輸入的放「＋ 記錄」，只是展開看的放箭頭（評審團 12-22：每張卡操作一致）
   const head = h('div.row.grow', h('div.grow', h('h2', { style: { margin: 0 } }, title), h('div.small.num.one', { style: { marginTop: '2px', color: accent ? 'var(--ac-tx)' : '', fontWeight: accent ? 650 : 400 } }, summary)), btn);
   const card = h('div.card', accent ? { style: { borderColor: 'var(--ac)' } } : null);
-  card.append(body ? fold(key, head, [body], { open: false, force, cls: 'dev' }) : head);   // 點整行展開；右邊只有「＋ 記錄」（不另放箭頭）
+  card.append(body ? fold(key, head, [body], { open: false, force, cls: btn ? 'dev' : '' }) : head);   // 點整行展開；有「＋ 記錄」就不另放箭頭，沒有按鈕的放跟其他摺疊一樣的箭頭
   return card;
 }
 
 function scaleCard(es) {
   const w = lastOf(es, x => x.wt > 0);
-  if (!w && !lastOf(es, TYPES.bc)) return deviceCard('dev-scale', '體重計', '還沒記過，點 ＋ 記第一筆', addBtn('wt', '記錄'));
+  if (!w && !lastOf(es, TYPES.bc)) return deviceCard('dev-scale', '體重計', '還沒記過', addBtn('wt', '記第一筆'));
   const b = w ? bmi(w.wt, S.profile.height) : null;
   const tw = +S.profile.targetWeight;
 
@@ -130,7 +131,7 @@ function scaleCard(es) {
 
 function bpCard(es) {
   const x = lastOf(es, y => y.sys > 0 && y.dia > 0) || lastOf(es, y => y.pul > 0);
-  if (!x) return deviceCard('dev-bp', '血壓計', '還沒記過，點 ＋ 記第一筆', addBtn('bp', '記錄'));
+  if (!x) return deviceCard('dev-bp', '血壓計', '還沒記過', addBtn('bp', '記第一筆'));
   const summary = (x.sys > 0 ? x.sys + '/' + x.dia + ' mmHg' : '') + (x.pul > 0 ? '・脈搏 ' + x.pul : '') + '・' + when(x);
   return deviceCard('dev-bp', '血壓計', summary, addBtn('bp', '記錄'));
 }
@@ -141,7 +142,7 @@ export function doseCard(compact) {
   const ds = es.filter(TYPES.dose);
   const today = localDate(new Date());
   const nd = nextDose(es, today);
-  if (!nd) return compact ? null : deviceCard('dose-card', '注射', '還沒記過，點 ＋ 記第一筆', addBtn('dose', '記錄'));
+  if (!nd) return compact ? null : deviceCard('dose-card', '注射', '還沒記過', addBtn('dose', '記第一筆'));
   const due = nd.left <= 1;
   const leftTxt = nd.left > 0 ? '還有 ' + nd.left + ' 天' : nd.left === 0 ? '就是今天' : '已逾期 ' + (-nd.left) + ' 天';
   const line = '下次注射：' + md(nd.due) + '（週' + wdOf(nd.due) + '，' + leftTxt + '）・' + nd.site;
@@ -159,7 +160,7 @@ export function doseCard(compact) {
     tip('體內藥量是用藥物半衰期粗略算的，只用來看變化，不是驗血結果，不能用來決定劑量。'));
   let force = false;
   if (due && L.doseForced !== nd.due + (compact ? 't' : 'l')) { force = true; L.doseForced = nd.due + (compact ? 't' : 'l'); commitLocal(); }
-  return deviceCard('dose-card', '注射', line, null, body, { force, accent: due });
+  return deviceCard('dose-card', '注射', line, due ? addBtn('dose', '打完了') : null, body, { force, accent: due });
 }
 
 /* ---------- 記錄列表 ---------- */

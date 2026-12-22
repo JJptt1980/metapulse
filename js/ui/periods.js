@@ -46,12 +46,22 @@ function periodBody() {
     );
   };
   draw();
-  return { wrap, sumEl };
+  return { wrap, sumEl, draw };
 }
 
 /** 身體頁的經期卡：跟體重計、注射卡一樣，點整行展開 */
 export function periodCard() {
-  const { wrap, sumEl } = periodBody();
-  const head = h('div.grow', h('h2', { style: { margin: 0 } }, '經期'), sumEl);
+  const { wrap, sumEl, draw } = periodBody();
+  // 右邊「記今天」：今天來就按一下（天數用平均）；記錯了點開刪掉（評審團 12-22）
+  const today = localDate(new Date());
+  const btn = h('button.link', { type: 'button', style: { whiteSpace: 'nowrap', flexShrink: 0, minWidth: '72px', minHeight: '44px', padding: '0 14px', border: '1.5px solid currentColor', borderRadius: '22px' },
+    onclick: ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      S.periods = S.periods || [];
+      if (S.periods.some(p => p.date === today)) return toast('今天已經記過了');
+      S.periods.push(normalizePeriod({ id: newPeriodId(today), date: today, days: periodStats(S.periods).days }));
+      commit(); toast('已記今天開始・記錯了點開可以刪'); draw();
+    } }, '記今天');
+  const head = h('div.row.grow', h('div.grow', h('h2', { style: { margin: 0 } }, '經期'), sumEl), btn);
   return h('div.card', fold('dev-period', head, [h('div', { style: { marginTop: '8px' } }, wrap)], { open: false, cls: 'dev' }));
 }

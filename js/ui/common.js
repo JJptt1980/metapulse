@@ -66,6 +66,9 @@ export function openSheet(build, onClose) {
   sh.textContent = ''; sh.classList.remove('tall');
   sh.append(h('div.grab'));
   build(sh);
+  // 每個彈出頁右上角統一成 44×44 的 ✕（評審團 12-22）；標題列在 CSS 裡固定在頂端，捲到底也看得到
+  const x = sh.querySelector('.sheet-h > button.link');
+  if (x && x.textContent.trim() === '關閉') { x.textContent = ''; x.append(icon('x')); x.className = 'sh-x'; x.setAttribute('aria-label', '關閉'); }
   sh.classList.add('on'); bg.classList.add('on'); sh.scrollTop = 0;
   document.body.style.overflow = 'hidden';
   sheetClose = onClose || null; sheetBack.fn = null;

@@ -47,7 +47,7 @@ export function latestAdviceCard(bare = false) {
   }
   const a = first && first.advice;
   if (!a) {
-    card.append(h('div.row.between.small', h('span.mu', hm(last.at) + ' ' + names), h('button.link.small', { type: 'button', onclick: () => requestAdvice(g) }, '給我一點建議')));
+    card.append(h('div.row.between.small', h('span.mu', hm(last.at) + ' ' + names), h('button.link.small', { type: 'button', onclick: () => requestAdvice(g) }, '分析這餐 ›')));
     return card;
   }
   const body = [

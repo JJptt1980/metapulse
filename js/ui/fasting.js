@@ -498,7 +498,7 @@ export function longTermStatusCard(pre = [], chartNote = '') {
   const { lt, wt, msg } = longTermStatus();
   const sum = !lt.ready
     ? '資料累積中 ' + lt.validDays + '/21 天'
-    : (msg ? '有提醒・指數 ' : '正常・指數 ') + lt.index.toFixed(2);
+    : (msg ? '最近吃得偏少，有提醒' : '正常，吃得夠');
   return h('div.card', fold('lt-status', h('div.grow', h('h2', { style: { margin: 0 } }, '吃太少警報'), h('div.mu.small.one', { style: { marginTop: '2px' } }, sum)), [...pre, ltBody(lt, wt, msg, chartNote)]));
 }
 
@@ -598,15 +598,21 @@ export function openJournal(journalDays = 14) {
     sh.append(bar);
   };
   openSheet(sh => {
-    sh.append(h('div.sheet-h', h('b', '斷食與飲食記錄'), h('button.link', { type: 'button', onclick: () => closeSheet() }, '關閉')),
+    // 標題列（固定在頂端）放近 7 天摘要，打開就捲到最下面也看得到（評審團 12-22）
+    const wk = list.filter(p => p.type === 'fast' && p.end != null && p.end >= Date.now() - 7 * 864e5);
+    const wkOk = wk.filter(p => p.hours >= goal).length, wkAvg = wk.length ? wk.reduce((a, p) => a + p.hours, 0) / wk.length : 0;
+    sh.append(h('div.sheet-h', h('div.grow', { style: { minWidth: 0 } }, h('b', '斷食與飲食記錄'),
+        h('div.mu.tiny.num.one', wk.length ? '近 7 天斷食 ' + wk.length + ' 次・達標 ' + wkOk + ' 次・平均 ' + wkAvg.toFixed(1) + ' 小時' : '近 7 天還沒有斷食記錄')),
+      h('button.link', { type: 'button', onclick: () => closeSheet() }, '關閉')),
       h('div.row.between', { style: { marginBottom: '6px' } },
-        h('span.mu.tiny.one', '點一下改，長按拖到另一段可以合併'),
+        h('span.mu.tiny.one', h('b', { style: { color: 'var(--c1)' } }, '▍'), '斷食 ', h('b', { style: { color: 'var(--ac)' } }, '▍'), '進食・點一下改，長按可合併'),
         h('button.link.small', { type: 'button', onclick: () => { closeSheet(); setTimeout(() => openFastEditor(null, back), 350); } }, '＋ 補記斷食')));
     const mealLine = m => h('div.row', { style: { gap: '8px', padding: '5px 0 5px 12px', cursor: 'pointer' }, onclick: () => { closeSheet(); setTimeout(() => openAddMeal({ group: m.group, onDone: back }), 350); } },
       h('span.small.num.mu', { style: { flex: '0 0 auto' } }, hm(m.at)), h('span.small.one.grow', dup(m) ? h('span', { style: { color: 'var(--warn)', fontWeight: 650 } }, '⚠ 可能重複 ') : null, m.names.join('、')),
       dup(m) ? h('button.link.small', { type: 'button', style: { flex: '0 0 auto', padding: '0 2px' }, onclick: e => { e.stopPropagation(); notDup(m); } }, '不是重複') : null,
       h('span.small.num', { style: { flex: '0 0 auto', fontWeight: 650 } }, roundTo(m.points) + ' 點'));
     const wrapEl = h('div'), items = [];
+    const lastEat = list.find(p => p.type !== 'fast' && !p.empty);   // 最新的進食段（今天）預設打開，其他收成一行
     for (const p of list.slice().reverse()) {   // 舊的在上、新的在下：整頁從上往下讀，時間往前走
       const box = h('div.jbox', { style: { borderLeft: '4px solid ' + (p.type === 'fast' ? 'var(--c1)' : 'var(--ac)'), padding: '4px 0 4px 10px', margin: '8px 0' } });
       items.push({ el: box, p });
@@ -624,10 +630,12 @@ export function openJournal(journalDays = 14) {
           h('button.link.small', { type: 'button', style: { flex: '0 0 auto' }, onclick: () => { closeSheet(); setTimeout(() => openAddMeal({ at: new Date(p.start + Math.min(30 * 60000, (p.end - p.start) / 2)).toISOString(), onDone: back }), 350); } }, '＋記一餐')));
       } else {
         const pts = p.meals.reduce((a, m) => a + m.points, 0);
-        box.append(h('div.row.between', { style: { gap: '8px' } },
+        const lines = h('div', { hidden: p !== lastEat }, ...p.meals.map(mealLine));
+        const arr = p.meals.length ? h('span.chev' + (lines.hidden ? '' : '.up')) : null;
+        box.append(h('div.row.between', { style: { gap: '8px', cursor: p.meals.length ? 'pointer' : '', minHeight: '40px' }, onclick: () => { if (!p.meals.length) return; lines.hidden = !lines.hidden; arr.classList.toggle('up', !lines.hidden); } },
           h('div.grow', h('div.small', { style: { fontWeight: 650 } }, p.loose ? mdT(p.start) + ' 的飲食' : '進食段'), p.loose ? null : h('div.mu.tiny.num.one', span(p.start, p.end))),
-          h('span.small.num', { style: { flex: '0 0 auto' } }, p.meals.length + ' 餐・' + roundTo(pts) + ' 點')));
-        if (p.meals.length) box.append(...p.meals.map(mealLine));
+          h('span.small.num', { style: { flex: '0 0 auto' } }, p.meals.length + ' 餐・' + roundTo(pts) + ' 點'), arr));
+        if (p.meals.length) box.append(lines);
         else box.append(h('div.mu.tiny', { style: { padding: '4px 0 0 12px' } }, '還沒有記錄食物'));
       }
       wrapEl.append(box);

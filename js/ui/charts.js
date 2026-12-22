@@ -47,7 +47,7 @@ const crosshair = color => ({
 const BMI_BANDS = [{ from: 18.5, to: 24, color: 'rgba(34,160,90,.10)' }, { from: 24, to: 27, color: 'rgba(224,168,0,.13)' }, { from: 27, to: 99, color: 'rgba(210,70,50,.08)' }];
 const BP_REFS = [{ y: 130, label: '130' }, { y: 80, label: '80' }];
 const BP_NOTE = '虛線是 130／80：台灣高血壓治療指引建議的居家血壓目標（收縮壓／舒張壓）。只是參考，請和醫師討論自己的目標。';
-const PERIOD_COLOR = { period: 'rgba(236,72,153,.16)', pre: 'rgba(236,72,153,.07)', pred: 'rgba(236,72,153,.07)' };
+const PERIOD_COLOR = { period: 'rgba(236,72,153,.26)', pre: 'rgba(236,72,153,.06)', pred: 'rgba(236,72,153,.06)' };   // 經期深、經前淺，深色模式也分得出來
 /** 經期色塊（性別選女、有記錄才有）：日期 → x 軸格子編號 */
 function periodXBands(axis, today) {
   if (S.profile.sex !== 'F' || !(S.periods || []).length || !axis.length) return [];
@@ -103,7 +103,7 @@ export function chartSpecs(pal, range = 'all', bpv = 'all') {
   const NONE = ['這天沒有量'];
   // 醫學上常見的畫法：每天的數值用淡色小點（每天會跳動），趨勢看 7 天平均的粗線
   const fade = (c, a) => { const m = /^#([0-9a-f]{6})$/i.exec(String(c).trim()); if (!m) return c; const n = parseInt(m[1], 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
-  const dots = (label, data, color, extra) => Object.assign({ label, data, borderColor: fade(color, 0.5), backgroundColor: fade(color, 0.5), showLine: false, pointRadius: data.length > 120 ? 1.5 : 2.5, pointHoverRadius: 5 }, extra || {});
+  const dots = (label, data, color, extra) => Object.assign({ label, data, borderColor: fade(color, 0.35), backgroundColor: fade(color, 0.3), showLine: false, pointRadius: data.length > 120 ? 1.5 : 2.5, pointHoverRadius: 5 }, extra || {});
   const trend = (label, data, color, extra) => Object.assign({ label, data, borderColor: color, backgroundColor: color, borderWidth: 3, pointRadius: 0, pointHoverRadius: 4, tension: 0.35, spanGaps: true }, extra || {});
   const wLine = weightTrendLine(S.entries || []), wTrend = axis => axis.map(x => { const t = trendAt(wLine, x); return t == null ? null : +t.toFixed(2); });   // 趨勢體重（adaptive.js）
   const ma7 = (mapAll, axis, d = 1) => { const ks = Object.keys(mapAll).sort(); return axis.map(x => { const from = fromDn(dn(x) - 6); const v = ks.filter(k => k >= from && k <= x).map(k => mapAll[k]); return v.length >= 3 ? +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(d) : null; }); };
@@ -130,7 +130,7 @@ export function chartSpecs(pal, range = 'all', bpv = 'all') {
       extra: i => { const d = wAxis[i]; if (wd[d] == null) return NONE; const x = []; if (H) x.push('BMI ' + (wd[d] / m2).toFixed(1)); const ts = ws.filter(e => e.date === d && e.time).map(e => e.time); if (ts.length) x.push('時間 ' + ts.join('、')); return x; },
       cfg: {
         type: 'line', data: { labels: wAxis.map(md), datasets: [dots('每天', on(wd, wAxis), wc), trend('趨勢', wTrend(wAxis), wc)].concat(showTW ? [{ label: '目標 ' + TW + ' kg', data: wAxis.map(() => TW), borderColor: mu, backgroundColor: mu, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0 }] : [])
-          .concat(pXB.length ? [{ label: '經期', data: [], legendColor: 'rgba(236,72,153,.45)' }, { label: '經前／預估', data: [], legendColor: 'rgba(236,72,153,.18)' }] : []) },
+          .concat(pXB.length ? [{ label: '經期', data: [], legendColor: 'rgba(236,72,153,.6)' }, { label: '經前／預估', data: [], legendColor: 'rgba(236,72,153,.15)' }] : []) },
         options: { maintainAspectRatio: false, plugins: { legend: leg() }, scales: { x: { grid: grid(), ticks: tk() }, y: { grid: grid(), ticks: { callback: v => (+v).toFixed(1) } } } },   // 刻度固定 1 位小數，小數點對齊
       },
     });
@@ -228,7 +228,7 @@ export function chartSpecs(pal, range = 'all', bpv = 'all') {
       const unit = vu ? ' (' + vu + ')' : '';
       sp.push({
         id: 'dv', title: '劑量對照', dates: dts, vs: { opts: VS.map(x => [x[0], x[1]]), key: v[0], left: useOb ? 'ob' : 'dose' },
-        sub: (useOb ? '體內藥量' : '注射劑量') + ' vs ' + vl,
+        sub: (useOb ? '體內藥量' : '注射劑量') + '和' + vl + '比',
         note: (useOb ? '深色區塊是用半衰期粗略算的預估體內藥量（左邊刻度，只用來看變化），' : '深色長條是每次注射的劑量（左邊刻度），') + '點和線是你選的身體數字（右邊刻度；點是每天的數值，線是' + (v[0] === 'wt' ? '趨勢體重' : ' 7 天平均') + '）。只是把兩個數字放在一起看變化，不能證明是哪個造成的：飲食、運動、睡眠、水分都會影響。',
         extra: i => { const d = dts[i], x = []; if (dm[d]) x.push('注射 ' + dm[d] + ' mg'); if (useOb) x.push('體內約 ' + obv[i] + ' mg'); if (vm[d] != null) x.push(vl + ' ' + vm[d].toFixed(vd) + (vu ? ' ' + vu : '')); return x.length ? x : NONE; },
         cfg: {
@@ -699,7 +699,7 @@ async function drawCharts(root) {
     const cvs = (sp.parts || [{ cfg: sp.cfg }]).map((pt, i) => {
       const c0 = i === 0 && !sp.parts ? cv : h('canvas', { style: { touchAction: 'pan-y' } });
       if (sp.parts) body.push(h('div.small', { style: { marginTop: '10px', fontWeight: 650 } }, pt.title));
-      body.push(h('div', { style: { position: 'relative', height: sp.parts ? '130px' : '250px', marginTop: sp.parts ? '2px' : '10px' } }, c0));
+      body.push(h('div', { style: { position: 'relative', height: sp.parts ? '130px' : '230px', marginTop: sp.parts ? '2px' : '8px' } }, c0));
       return [c0, pt.cfg];
     });
     if (sp.id === 'fast') body.push(h('button.link.small', { type: 'button', onclick: () => openJournal() }, '改斷食記錄 ›'));

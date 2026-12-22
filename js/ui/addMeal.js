@@ -27,6 +27,7 @@ export function openAddMeal(o = {}) {
   const wasPending = !!(editing && editing.some(m => m.pending));   // 編輯「先存、還沒吃」的一餐：時間選項改成「幾分鐘後」
   let whenSet = !!editing || !!o.at; // 沒改過時間：按「加入」的那一刻就是用餐時間（從記錄頁的空白補記會先帶入時間）
   let mode = o.mode || L.lastAddMode || 'photo';
+  if (!o.mode && !L.geminiKey && !LOCAL.has(mode)) mode = 'library';   // 沒金鑰：一打開就是能用的「常用」，不先撞牆
   let thumb = editing ? (editing.find(m => m.thumb) || {}).thumb : undefined;
   let busy = null; // AbortController
   let lastImage = null; // 本次拍的照片（只在面板開著時留在記憶體，供重新辨識）
@@ -41,7 +42,7 @@ export function openAddMeal(o = {}) {
     const TABS = [['photo', 'image', '照片'], ['text', 'text', '文字'], ['library', 'star', '常用'], ['past', '@past', '過去']];   // @ 開頭＝Gemini 畫的 PNG 圖示（pic）
     const drawTabs = () => {
       tabs.textContent = '';
-      for (const [k, ic, t] of TABS) tabs.append(h('button' + (k === mode ? '.on' : ''), { type: 'button', onclick: () => { mode = k; L.lastAddMode = k; commitLocal(); drawTabs(); drawInput(); } }, ic ? (ic[0] === '@' ? pic(ic.slice(1)) : icon(ic)) : '', t));
+      for (const [k, ic, t] of TABS) tabs.append(h('button' + (k === mode ? '.on' : ''), { type: 'button', style: !L.geminiKey && !LOCAL.has(k) && k !== mode ? { opacity: .45 } : null, title: !L.geminiKey && !LOCAL.has(k) ? '要先設定 AI 金鑰' : null, onclick: () => { mode = k; L.lastAddMode = k; commitLocal(); drawTabs(); drawInput(); } }, ic ? (ic[0] === '@' ? pic(ic.slice(1)) : icon(ic)) : '', t));
     };
     const status = h('div.small', { style: { marginTop: '8px' } });
     const itemsBox = h('div', { style: { marginTop: '12px' } });
@@ -125,10 +126,9 @@ export function openAddMeal(o = {}) {
       inputArea.hidden = !L.geminiKey && !LOCAL.has(mode) && items.length > 0;
       if (!LOCAL.has(mode) && (!L.geminiKey || !navigator.onLine)) {
         inputArea.textContent = '';
-        inputArea.append(h('div.notice', { style: { marginTop: '12px' } },
-          h('div.small.one', { style: { fontWeight: 600 } }, !L.geminiKey ? '照片、文字估算要先設定 AI 金鑰' : '現在沒有網路，AI 估算暫時不能用'),
-          h('div.small', { style: { marginTop: '4px' } }, '可以改用「常用」，或按下面「自己輸入一項」。'),
-          !L.geminiKey ? h('a', { href: 'apikey.html', style: { color: 'var(--ac-tx)', fontWeight: 600 } }, '怎麼申請金鑰 ›') : ''));
+        inputArea.append(h('div.small.one', { style: { marginTop: '12px', color: 'var(--mu)' } },
+          !L.geminiKey ? '照片、文字要先設定 AI 金鑰・' : '現在沒有網路，AI 估算暫時不能用',
+          !L.geminiKey ? h('a', { href: 'apikey.html', style: { color: 'var(--ac-tx)', fontWeight: 600 } }, '怎麼申請 ›') : ''));
         return;
       }
       inputArea.textContent = '';
@@ -190,7 +190,7 @@ export function openAddMeal(o = {}) {
       } else if (mode === 'past') {
         inputArea.append(pastPicker());
       } else {
-        const p = foodPicker(f => { items.push(itemFromFood(f)); drawItems(); toast('已加入「' + f.name + '」'); }, { limit: 12 });
+        const p = foodPicker(f => { items.push(itemFromFood(f)); drawItems(); toast('已加入「' + f.name + '」'); }, { limit: 12, onPack: it => { items.push(it); drawItems(); toast('已加入「' + it.name + '」，可以改克數'); } });
         p.style.marginTop = '12px';
         if (freqRow) { freqRow.style.margin = '12px 0 0'; inputArea.append(freqRow); }
         inputArea.append(p);
@@ -237,6 +237,7 @@ export function openAddMeal(o = {}) {
       const pts = ts.reduce((a, t) => a + t.points, 0), 大卡 = ts.reduce((a, t) => a + t.kcal, 0), pro = ts.reduce((a, t) => a + t.protein, 0);
       if (choice.parentNode) { choice.remove(); saveBtn.hidden = false; }   // 內容變了：收起「現在吃／先存」選項
       saveBtn.disabled = !items.length;
+      saveBtn.parentNode && (saveBtn.parentNode.hidden = !items.length && !editing);   // 還沒選東西：不放按不了的假按鈕
       saveBtn.textContent = items.length ? (editing ? '儲存變更' : '加入這一餐') + '（' + fmtPts(pts) + ' 點）' : (L.geminiKey ? '先拍照、描述或選擇食物' : '先從「常用」選，或自己輸入一項');
       totalTxt.textContent = items.length ? '本餐點數 ' + fmtPts(pts) + ' 點 · ' + Math.round(大卡) + ' 大卡 · 蛋白質 ' + r1(pro) + ' g' : '';
     }
@@ -360,7 +361,7 @@ export function openAddMeal(o = {}) {
 
     drawTabs();
     sh.append(whenRow, tabs, inputArea, status, itemsBox,
-      h('button.link.small', { type: 'button', onclick: () => { items.push(blankItem()); drawItems(); } }, icon('plus'), ' 自己輸入一項'),
+      h('button.ghost.full', { type: 'button', style: { minHeight: '48px', marginTop: '12px' }, onclick: () => { items.push(blankItem()); drawItems(); } }, icon('plus'), ' 自己輸入一項'),
       h('div.foot', saveBtn, totalTxt));
     if (editing) {
       const del = h('button.danger.full', { type: 'button' }, icon('trash'), ' 刪除這一餐');

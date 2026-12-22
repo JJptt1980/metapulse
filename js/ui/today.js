@@ -104,15 +104,18 @@ export function renderToday(root) {
   { const sw = tdeeSwitchCard(() => renderToday(root)); if (sw) root.append(sw); }
   root.append(fastingCard());
   const lt = longTermCard();
-  if (lt) root.append(lt);
+  // 「熱量長期偏低」和點數卡裡「每天額度偏低」講的都是吃太少：兩個都有時合成點數卡裡一行（評審團 12-22）
+  const pt0 = !fi.fasting && b.ok ? paceTip({ marginTop: '2px' }) : null;
+  const ptLow = pt0 && pt0.querySelector('summary').style.color.includes('warn');
+  if (lt && !ptLow) root.append(lt);
 
   /* ---- ② 今天：存摺、今日剩餘、記一餐／記運動、今天的時間軸 ---- */
   const groups = groupMeals(S.meals);
   const top = h('div.card.tight');
   if (!b.ok) {
-    top.append(h('h2', '先填寫個人資料'),
-      h('div.mu.small.one', '需要身高、體重、出生年，才能算出每天可以吃多少'),
-      h('button.ghost.full', { type: 'button', onclick: () => document.querySelector('nav.tabs button[data-t="set"]').click() }, '前往設定'));
+    // 沒填個人資料也能直接記（12-22 使用者：什麼都不設也要能簡單記錄）；只留一行提示
+    top.append(h('button.link.small.one', { type: 'button', style: { display: 'block', width: '100%', textAlign: 'left', minHeight: '44px', color: 'var(--ac-tx)', fontWeight: 600 }, onclick: () => document.querySelector('nav.tabs button[data-t="set"]').click() }, '填身高體重，就能算每天可以吃多少 ›'),
+      h('div.cta-row', h('button.pri.cta', { type: 'button', onclick: () => openAddMeal() }, icon('camera'), '記一餐'), h('button.ghost.cta', { type: 'button', onclick: () => openExercise() }, icon('run'), '記運動')));
   } else {
     const mode = S.prefs.weekStart || 'roll';
     const lg = ledger(S.meals, allActivity(S), b.dailyPoints, todayStr, mode, null, S.fasts);
@@ -128,9 +131,9 @@ export function renderToday(root) {
       const pGap = Math.round(b.proteinTarget - td.protein);
       top.append(h('div.hero',
         h('div',
-          h('div.mu.tiny.one', over ? '今日超吃' : '今日剩餘'),
-          h('div.one', { style: { whiteSpace: 'nowrap' } }, h('b.num.big', { style: { color: over ? 'var(--warn)' : '' } }, fmtPts(Math.abs(td.left))), h('span.mu.small.num', ' / ' + fmtPts(td.budget) + ' 點')),
-          h('div.bar' + (over ? '.warn' : ''), h('i', { style: { width: Math.min(100, td.budget > 0 ? td.eaten / td.budget * 100 : 0) + '%' } })),
+          h('div.tiny.one', { style: { color: over ? 'var(--ac-tx)' : 'var(--mu)', fontWeight: over ? 650 : 400 } }, over ? '今天已吃・超出預算 ' + fmtPts(-td.left) + ' 點' : '今天已吃・還剩 ' + fmtPts(td.left) + ' 點'),
+          h('div.one', { style: { whiteSpace: 'nowrap' } }, h('b.num.big', fmtPts(td.eaten)), h('span.mu.small.num', ' / ' + fmtPts(td.budget) + ' 點')),
+          h('div.bar', h('i', { style: { width: Math.min(100, td.budget > 0 ? td.eaten / td.budget * 100 : 0) + '%' } })),
           h('div.small.num.one', { style: { marginTop: '6px' } }, pGap > 0 ? '蛋白質還差 ' + pGap + ' g' : '蛋白質已達標 ✓', h('span.mu.tiny', '（目標 ' + Math.round(b.proteinTarget) + ' g）')),
           h('div.bar', h('i', { style: { width: (b.proteinTarget > 0 ? Math.min(100, td.protein / b.proteinTarget * 100) : 0) + '%' } }))),
         h('div.ring', ring(total ? Math.max(0, bal) / total : 0, bal < 0),
@@ -139,12 +142,19 @@ export function renderToday(root) {
       top.append(h('div.mu.tiny.num.one', { style: { marginTop: '6px', color: low ? 'var(--warn)' : '' } },
         low ? '今天只吃 ' + fmtPts(td.eaten) + ' 點，少於基本需要的 ' + b.floorPoints + ' 點，記得吃夠'
           : '今日 ' + Math.round(td.kcal) + ' 大卡' + (td.refund ? '・運動 +' + fmtPts(td.refund) : '') + '・存摺只算有記錄的日子'));
-      const pt = paceTip({ marginTop: '2px' }); if (pt) top.append(pt);
+      if (lt && ptLow) {
+        const goSet = () => document.querySelector('nav.tabs button[data-t="set"]').click();
+        top.append(h('details.tip', { style: { marginTop: '6px' } },
+          h('summary', { style: { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--warn)', fontWeight: 600 } }, 'ⓘ 最近吃太少了，多吃一點才不會卡關'),
+          h('div', pt0.querySelector('div'), Object.assign(lt, { style: 'border:0;padding:0;margin:6px 0 0;background:transparent;box-shadow:none' }), h('button.ghost.full', { type: 'button', style: { marginTop: '8px', minHeight: '44px' }, onclick: goSet }, '去調整每日預算'))));
+      } else if (pt0) top.append(pt0);
     }
-    top.append(h('div.cta-row.three' + (fi.fasting ? '.sm' : ''),
+    const ctaRow = h('div.cta-row.three' + (fi.fasting ? '.sm' : ''),
       h('button.pri.cta', { type: 'button', onclick: () => openAddMeal() }, icon('camera'), '記一餐'),
       h('button.ghost.cta', { type: 'button', onclick: () => openExercise() }, icon('run'), '記運動'),
-      recipeButton()));
+      recipeButton());
+    top.append(ctaRow);
+    stickyMeal(ctaRow);
   }
   // 今天吃了：只列食物（斷食在「斷食與飲食記錄」裡）
   const todays = groups.filter(g => !g.pending && localDate(g.at) === todayStr).reverse();
@@ -164,8 +174,8 @@ export function renderToday(root) {
   if (b.ok) top.append(exerciseCard(true));
   const adv = latestAdviceCard(true);
   if (adv) top.append(adv);
-  if (mc && !mc.urgent) top.append(mc.card);   // 不急的藥：放在這張卡底部一列，不另開卡
   root.append(top);
+  if (mc && !mc.urgent) root.append(h('div.card.tight.medcard', mc.card));   // 不急的藥：自己一張小卡，不擠在點數卡底部（評審團 12-22）
 
   /* ---- ③ 記錄：近 7 天一行＋「斷食與飲食記錄」入口（以前的列表不放在這頁） ---- */
   const past = h('div.card.tight');
@@ -178,4 +188,22 @@ export function renderToday(root) {
   }
   if (past.children.length) root.append(past);   // 「斷食與飲食記錄」連結只放在斷食卡上，這裡不重複
   showAllMeals = false; // 下次重畫回到只顯示最近幾筆
+}
+
+/* 「記一餐」捲出畫面時，在底部分頁列上方出現一顆貼底的大按鈕（評審團 12-22）；在畫面內就不出現，不重複 */
+let mealObs = null;
+function stickyMeal(row) {
+  let bar = document.getElementById('meal-fab');
+  if (!bar) {
+    bar = h('button.pri.cta', { id: 'meal-fab', type: 'button', onclick: () => openAddMeal() }, icon('camera'), '記一餐');
+    document.body.append(bar);
+  }
+  if (mealObs) mealObs.disconnect();
+  bar.hidden = true;
+  if (!('IntersectionObserver' in window)) return;
+  mealObs = new IntersectionObserver(([e]) => {
+    const onToday = row.isConnected && row.offsetParent !== null;
+    bar.hidden = e.isIntersecting || !onToday;
+  });
+  mealObs.observe(row);
 }

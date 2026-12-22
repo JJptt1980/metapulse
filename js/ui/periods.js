@@ -1,4 +1,4 @@
-/* 設定 → 個人資料：性別選「女」才有的「經期」摺疊區。記開始日、看估算表；體重圖背景會塗粉紅（charts.js） */
+/* 身體頁：性別選「女」才有的「經期」卡。記開始日、看估算表；體重圖背景會塗粉紅（charts.js） */
 import { S, commit } from '../state.js';
 import { h, fold, tip, toast } from './common.js';
 import { localDate } from '../points.js';
@@ -7,9 +7,9 @@ import { normalizePeriod, newPeriodId, periodStats, predictNext } from '../perio
 const md = d => +d.slice(5, 7) + '/' + +d.slice(8);
 const addDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 
-/** 回傳整個摺疊區（自己重畫，設定頁不會因 commit 重畫） */
-export function periodFold() {
-  const wrap = h('div'), sumEl = h('span.small.mu');
+/** 內容＋一行摘要（自己重畫） */
+function periodBody() {
+  const wrap = h('div'), sumEl = h('div.small.num.one', { style: { marginTop: '2px' } });
   const draw = () => {
     S.periods = S.periods || [];
     const today = localDate(new Date());
@@ -34,7 +34,7 @@ export function periodFold() {
         h('div.grow.num.one', md(p.date) + ' 開始・' + (p.days || st.days) + ' 天' + (p.days ? '' : '（平均）')), del);
     });
     const table = next.map(p => h('div.num.one', { style: { padding: '2px 0' } }, '約 ' + md(p.date) + '～' + md(addDays(p.date, p.days - 1))));
-    sumEl.textContent = next.length ? '經期・下次約 ' + md(next[0].date) : '經期・還沒記過';
+    sumEl.textContent = next.length ? '下次約 ' + md(next[0].date) + '・點開記錄' : '還沒記過・點開記錄';
     wrap.textContent = '';
     wrap.append(
       h('div.row', { style: { gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
@@ -46,5 +46,12 @@ export function periodFold() {
     );
   };
   draw();
-  return fold('prof-period', sumEl, wrap);
+  return { wrap, sumEl };
+}
+
+/** 身體頁的經期卡：跟體重計、注射卡一樣，點整行展開 */
+export function periodCard() {
+  const { wrap, sumEl } = periodBody();
+  const head = h('div.grow', h('h2', { style: { margin: 0 } }, '經期'), sumEl);
+  return h('div.card', fold('dev-period', head, [h('div', { style: { marginTop: '8px' } }, wrap)], { open: false, cls: 'dev' }));
 }

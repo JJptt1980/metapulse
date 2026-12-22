@@ -113,9 +113,10 @@ export function chartSpecs(pal, range = 'all', bpv = 'all') {
   const wv = Object.values(wd), wMin = wv.length ? Math.min(...wv) : 0, wMax = wv.length ? Math.max(...wv) : 0;
   const lastW = wAxis.length ? wd[wAxis[wAxis.length - 1]] : 0;
   const showTW = TW > 0 && TW >= wMin - 3;                      // 目標在畫面附近才畫線，否則體重線會被壓扁
+  const pXB = wAxis.length ? periodXBands(wAxis, today) : [];   // 經期色塊（性別女、有記錄才有）
   if (wAxis.length) {
     sp.push({
-      id: 'w', title: '體重', dates: wAxis, xbands: periodXBands(wAxis, today), note: '點是每天量的體重（水分、鹽分會讓它一天差 1～2 kg）；實線是趨勢體重：每天只往新的體重移 10%，一天多 1 kg 水分只讓趨勢動 0.1 kg。看有沒有變瘦請看實線。' + (S.profile.sex === 'F' && (S.periods || []).length ? '背景粉紅＝經期，淡粉紅＝經前一週和預估（設定 → 個人資料 → 經期）；經前常因水分重一點。' : ''),
+      id: 'w', title: '體重', dates: wAxis, xbands: pXB, note: '點是每天量的體重（水分、鹽分會讓它一天差 1～2 kg）；實線是趨勢體重：每天只往新的體重移 10%，一天多 1 kg 水分只讓趨勢動 0.1 kg。看有沒有變瘦請看實線。' + (S.profile.sex === 'F' && (S.periods || []).length ? '背景粉紅＝經期，淡粉紅＝經前一週和預估（身體頁 → 經期）；經前常因水分重一點，看趨勢線就好。' : ''),
       // 跟著上面的「範圍」：這段期間最高的那天 → 最近一次，瘦了幾 kg（切換範圍數字跟著變）
       sub: (() => {
         const peak = wAxis.filter(d => wd[d] != null).reduce((a, d) => (a == null || wd[d] > wd[a] ? d : a), null);
@@ -128,7 +129,8 @@ export function chartSpecs(pal, range = 'all', bpv = 'all') {
       })(),
       extra: i => { const d = wAxis[i]; if (wd[d] == null) return NONE; const x = []; if (H) x.push('BMI ' + (wd[d] / m2).toFixed(1)); const ts = ws.filter(e => e.date === d && e.time).map(e => e.time); if (ts.length) x.push('時間 ' + ts.join('、')); return x; },
       cfg: {
-        type: 'line', data: { labels: wAxis.map(md), datasets: [dots('每天', on(wd, wAxis), wc), trend('趨勢', wTrend(wAxis), wc)].concat(showTW ? [{ label: '目標 ' + TW + ' kg', data: wAxis.map(() => TW), borderColor: mu, backgroundColor: mu, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0 }] : []) },
+        type: 'line', data: { labels: wAxis.map(md), datasets: [dots('每天', on(wd, wAxis), wc), trend('趨勢', wTrend(wAxis), wc)].concat(showTW ? [{ label: '目標 ' + TW + ' kg', data: wAxis.map(() => TW), borderColor: mu, backgroundColor: mu, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0 }] : [])
+          .concat(pXB.length ? [{ label: '經期', data: [], legendColor: 'rgba(236,72,153,.45)' }, { label: '經前／預估', data: [], legendColor: 'rgba(236,72,153,.18)' }] : []) },
         options: { maintainAspectRatio: false, plugins: { legend: leg() }, scales: { x: { grid: grid(), ticks: tk() }, y: { grid: grid(), ticks: { callback: v => (+v).toFixed(1) } } } },   // 刻度固定 1 位小數，小數點對齊
       },
     });

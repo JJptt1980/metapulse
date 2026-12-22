@@ -7,7 +7,9 @@ import { h, icon, hm, fmtPts, fold, startClosed, tip } from './common.js';
 import { localDate } from '../points.js';
 import { ledger, allActivity } from '../ledger.js';
 import { exerciseCard, openExercise } from './exercise.js';
-import { nextDose } from '../records.js';
+import { nextDose, dn, fromDn } from '../records.js';
+import { plateauCompare, plateauText } from '../plateau.js';
+import { askPlateau, aiName } from './aishare.js';
 import { medCard } from './meds.js';
 import { weeklyCard } from './weekly.js';
 import { openAddMeal } from './addMeal.js';
@@ -80,6 +82,14 @@ export function renderToday(root) {
       h('button.link.small.grow.one', { type: 'button', style: { textAlign: 'left', color: 'var(--tx)', minHeight: '44px' }, onclick: () => connect(true) },
         (br.never ? '還沒備份，資料只在這支手機' : br.days + ' 天沒備份') + '・點此' + (linked() ? '重新登入' : '連線')),
       h('button.link', { type: 'button', 'aria-label': '今天不再提醒', style: { minWidth: '44px', minHeight: '44px', color: 'var(--mu)' }, onclick: () => { L.bkHide = todayStr; commitLocal(); renderToday(root); } }, icon('x'))));
+  }
+
+  /* ---- 停滯期：最近 4 週體重沒在掉，一行細條；✕ 7 天內不再提醒 ---- */
+  if (!(L.plateauHide && L.plateauHide > todayStr) && plateauCompare(S, todayStr, 4).plateau) {
+    root.append(h('div.card.row', { style: { borderColor: 'var(--ac)', padding: '0 4px 0 12px', minHeight: '44px', gap: '4px' } },
+      h('button.link.small.grow.one', { type: 'button', style: { textAlign: 'left', color: 'var(--tx)', minHeight: '44px' }, onclick: () => askPlateau(plateauText(S, todayStr, 4)) },
+        '最近 4 週體重沒在掉・問 ' + aiName() + ' 怎麼突破'),
+      h('button.link', { type: 'button', 'aria-label': '7 天內不再提醒', style: { minWidth: '44px', minHeight: '44px', color: 'var(--mu)' }, onclick: () => { L.plateauHide = fromDn(dn(todayStr) + 7); commitLocal(); renderToday(root); } }, icon('x'))));
   }
 
   /* ---- 要馬上做的事：該吃藥、該注射（平常不佔位置） ---- */

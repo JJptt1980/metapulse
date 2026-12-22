@@ -78,3 +78,14 @@ export async function askAiForKey() {
   else if (ok) toast('提示詞已複製，貼到你的 AI 就好');
   else if (await shareToAi(KEY_PROMPT) !== 'shared') toast('沒辦法複製，請打開「怎麼申請 API 金鑰」照著做', true);
 }
+
+/** 停滯期：最近 4 週對比前 4 週，複製後交給預設 AI（今天頁提醒條、圖表頁按鈕共用） */
+export async function askPlateau(text) {
+  const ok = await copyText(text);
+  const r = await shareToAi(text, null, '');
+  if (r === 'shared') return;
+  if (r === 'cancel') { if (ok) toast('已取消分享，文字已複製，可以自己貼到 AI'); return; }
+  if (ok && openAi()) toast('已複製最近 4 週和前 4 週的比較，到 ' + aiName() + ' 貼上送出');
+  else if (ok) toast('已複製，貼到你的 AI 就好');
+  else toast('沒辦法自動複製，請到圖表頁「回診報告」→「停滯期」', true);
+}

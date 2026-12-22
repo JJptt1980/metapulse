@@ -1,6 +1,5 @@
 /* 設定分頁：個人資料與預算、AI 辨識、常用食物庫、外觀、資料、免責聲明 */
 import { S, L, commit, commitLocal, plan, currentWeight, tdeeFromLog } from '../state.js';
-import { periodFold } from './periods.js';
 import { h, pic, icon, toast, fold, pills, val, $, section, sumLine, kvTable, sectionBudget, tip, setFolds } from './common.js';
 import { aiSelect, aiName, askAiForKey } from './aishare.js';
 import { ACTIVITY_LEVELS, BUDGET } from '../config.js';
@@ -106,7 +105,7 @@ function profileCard() {
         h('br'), '剛開始用藥或減重的前幾週，體重會因為水分掉得比較快，反推的數字可能偏高；記得越久越準。這只是估算，飲食調整請和醫師討論。'));
   }
   const weeksIn = bind(numIn(P.targetWeeks, { inputmode: 'numeric', placeholder: '可留空' }), 'targetWeeks');
-  const periodBox = h('div', { hidden: P.sex !== 'F' }, periodFold());   // 選「女」才有經期
+  const periodBox = h('div.small.mu.one', { hidden: P.sex !== 'F' }, '經期記錄在「身體」頁');   // 選「女」才有經期卡
   const pctField = field('每週減重 %（沒填週數時用）', pctIn, '預設 ' + BUDGET.defaultWeeklyLossPct + '%，上限 ' + BUDGET.maxWeeklyLossPct + '%。');
   const body = [
     h('div.grid2',

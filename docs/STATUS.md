@@ -10,7 +10,7 @@
 - 注意：adb 指令要寫完整序號，不要寫 `-s $S`，否則裝置鎖 hook 會認成「_S」、擋不到別人的鎖。
 
 ## 目前版本
-- 網頁：v0.9.123（2026-12-18）
+- 網頁：v0.9.124（2026-12-22）
 - Android APK：正式版 1.4.1（2026-11-20 發布，已自動貼 FB）；測試版 1.6.8 已裝在 X200 Pro（apk-1.6.8-beta1，修開 App 閃黑）
 
 ## 最近完成
@@ -186,3 +186,7 @@
 - Chrome 擴充功能已經連上，但 Gemini 分頁一開就卡死（JS、截圖、重載都逾時，試 3 次），照規定停手。
 - Muse 要畫面操控，擋門規定由總機做，已寫任務單 ~/Projects/personal-hub/muse/任務單/20261222-metapulse-圖表記錄圖示.md（Muse、Gemini 各畫一份，存到 design/icon/chart-log-muse.png、chart-log-gemini.png）。收到完成單後：照 v0.9.123 的方法（ffmpeg 白轉透明、裁緊、加粗）做 icons/ui/chart.png、log.png，換掉 pace.js 的 📊、labs.js 的 📋。
 - 手機實機：X200 Pro 開了 App，但 uiautomator 讀不到網頁文字，截圖含真實健康資料所以沒看、已刪。新圖示實機外觀還沒確認。
+
+## v0.9.124（2026-12-22）跳出提示不再擋按鈕
+- 使用者回報：記一餐、存 Google Drive 時跳出的提示（toast）蓋住按鈕和輸入的地方。
+- #toast 從畫面下方（bottom 78px）移到最上方（top 10px＋安全區），加 pointer-events:none（就算疊到也點得到下面）。假資料 412px 檢查：記一餐面板開著時提示在面板上方，不蓋按鈕。

@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <script>
 /* 版本號：發布新版時改這裡。版本檢查會比對線上 index.html 的這一行。 */
-window.APP_VERSION = '0.9.123';
+window.APP_VERSION = '0.9.124';
 /* 載入失敗時不要只剩空白：記下錯誤，8 秒後程式還沒啟動就顯示原因與「重新載入」 */
 (function(){var errs=[];
 addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href))errs.push('載入失敗：'+(t.src||t.href).split('/').slice(-2).join('/'));else errs.push((e.message||'程式檔載入失敗（網路或舊快取）')+(e.filename?'（'+e.filename.split('/').pop().split('?')[0]+':'+e.lineno+'）':''))},true);
@@ -162,7 +162,7 @@ nav.tabs .in{display:flex;max-width:560px;width:100%}
 nav.tabs button{flex:1;background:transparent;border-radius:0;padding:8px 0 10px;color:var(--mu);font-size:12px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs button.on{color:var(--ac-tx)}
 nav.tabs button[hidden]{display:none}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18);background:var(--tx);color:var(--bg);
   padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;display:none;max-width:90vw;text-align:center}
 #toast.bad{background:var(--bad);color:#fff}
 .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}

@@ -283,8 +283,8 @@ export function renderSettings(root) {
   sectionBudget.left = 1;
   // 12-22 使用者：設定要簡單、不嚇人。最上面只放個人資料；其他收進「進階功能」，有需要再開
   const sync = syncCard();
-  const meds = medsSettings();   // L.remindOut：「提醒與通知」放在外面（評審 AMD 建議，試用版可切換）
-  const adv = h('div', { hidden: !L.advOpen, style: { marginTop: '12px' } }, sync, fastSettings(), ...(L.remindOut ? [] : [meds]), aiCard(),
+  const meds = medsSettings();   // 提醒與通知放在外面（12-22 使用者定；L.remindOut === false 才收進進階）
+  const adv = h('div', { hidden: !L.advOpen, style: { marginTop: '12px' } }, sync, fastSettings(), ...(L.remindOut !== false ? [] : [meds]), aiCard(),
     (() => { const sl = sumLine(); sl.textContent = S.foodLibrary.length ? S.foodLibrary.length + ' 項' : '還沒有常用食物'; return section('lib', '常用食物庫', sl, [libraryManager(itemCard), packManager()]); })(),
     prefsCard(),
     (() => { const sl = sumLine(); sl.textContent = '教學・名詞說明・免責聲明'; return section('other', '其他', sl, [
@@ -299,7 +299,7 @@ export function renderSettings(root) {
   const store = h('button.link.small.one', { type: 'button', style: { display: 'block', width: '100%', textAlign: 'left', minHeight: '44px', color: 'var(--mu)', fontWeight: 400 },
     onclick: () => { if (!L.advOpen) advBtn.click(); const d = sync.querySelector('details'); if (d) d.open = true; sync.scrollIntoView({ block: 'start', behavior: 'smooth' }); } },
     linked() ? '記錄已備份到 Google Drive ›' : '記錄存在這支手機・要備份再連 Google Drive ›');
-  root.append(profileCard(), ...(L.remindOut ? [meds] : []), store, advBtn, adv,
+  root.append(profileCard(), ...(L.remindOut !== false ? [meds] : []), store, advBtn, adv,
     h('p.mu.small.one', { style: { textAlign: 'center', margin: '18px 0 6px' } }, '覺得好用？', h('a', { href: 'https://ko-fi.com/jjptt1980', target: '_blank', rel: 'noopener', style: { color: 'var(--ac-tx)' } }, '請我喝杯咖啡'), '（自願）'));
 }
 

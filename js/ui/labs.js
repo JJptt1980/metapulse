@@ -54,7 +54,7 @@ export function labsCard() {
     }
   }
   body.push(h('div.grid2', { style: { marginTop: '8px' } },
-    h('button.ghost', { type: 'button', onclick: () => openPaste() }, '📋 貼 Excel'),
+    h('button.ghost', { type: 'button', onclick: () => openPaste() }, pic('log'), '貼 Excel'),
     hasAI() ? h('button.ghost', { type: 'button', onclick: () => openLabShot() }, icon('camera'), ' 拍報告') : h('button.ghost', { type: 'button', onclick: () => toast('要先到「設定 → AI 辨識食物」貼上 Gemini 金鑰') }, icon('camera'), ' 拍報告')),
     tip('點一個項目可以看歷次的數字。「↑」「↓」是和前一次有這個項目的抽血比。紅字「偏高／偏低」只照報告上寫的參考範圍標（有讀到範圍才標），不是診斷，請以醫師的說明為準。常見項目（血糖、HbA1c、膽固醇、肝腎功能、尿酸等）會統一名稱，不同醫院寫法不同也算同一項；其他項目照報告上的名稱存。'));
   const head = h('div.grow', h('h2', { style: { margin: 0 } }, '抽血檢查'), h('div.mu.small.one', { style: { marginTop: '2px', color: nOut ? 'var(--warn)' : '' } }, sum));

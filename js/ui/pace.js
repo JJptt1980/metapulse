@@ -65,18 +65,21 @@ export function lowBudgetCard(rerender) {
   const b = plan(), low = b.ok && b.low;
   if (!low || low.choice) return null;
   const pick = v => { setLowChoice(v); toast(v === 'min' ? '每天改成 ' + fmtPts(low.minPoints) + ' 點' : '維持每天 ' + fmtPts(low.daily) + ' 點'); rerender && rerender(); };
-  const wk = +S.profile.targetWeeks, goal = '減到 ' + S.profile.targetWeight + ' 公斤';
+  const wk = +S.profile.targetWeeks, goal = '減到 ' + S.profile.targetWeight + ' 公斤', n = x => Math.round(x).toLocaleString();
+  const who = S.profile.sex === 'F' ? '女生' : '男生', cut = b.deficitKcal / 7;
   const glucose = ((S.prefs || {}).meds || []).some(m => m && m.name && m.glucose);
   const p = (...k) => h('p.small', { style: { margin: '6px 0 0' } }, ...k);
+  const by = b.capped ? '就算放慢到每週瘦體重的 1%' : wk > 0 ? '想在 ' + wk + ' 週內' + goal : '照每週瘦 ' + (Math.round(b.weeklyLossKg * 100) / 100) + ' 公斤的速度';
   return h('div.card', { style: { borderColor: 'var(--warn)', borderWidth: '2px' } },
-    h('b', '⚠ 照這個設定，沒辦法健康地瘦'),
-    p('想' + (wk > 0 ? '在 ' + wk + ' 週內' : '照現在的速度') + goal + '，每天只能吃 ', h('b', fmtPts(low.daily) + ' 點'), '（約 ' + low.kcal + ' 大卡），比一般建議的最低 ' + low.minKcal.toLocaleString() + ' 大卡還少。'),
-    p('長期吃這麼少會有危險：容易頭暈、掉肌肉、掉頭髮。' + (glucose ? '你有吃降血糖的藥，還可能低血糖，請先問醫師。' : '')),
-    p('改成每天 ', h('b', fmtPts(low.minPoints) + ' 點'), low.weeks ? '，大約要 ' + low.weeks + ' 週才會到目標（估算）。' : '，照目前的估算體重不太會變，可以先多動一點。'),
+    h('b', '⚠ 老實說，你的目標太急了'),
+    p('你的基礎代謝大約 ' + n(b.bmr) + ' 大卡（躺著不動也會用掉），加上活動，一天大約用掉 ' + n(b.tdee) + ' 大卡。'),
+    p(by + '，每天要少吃 ' + n(cut) + ' 大卡，只剩 ', h('b', fmtPts(low.daily) + ' 點'), '（' + n(low.kcal) + ' 大卡）。'),
+    p('但一般減重建議，' + who + '每天至少要吃 ' + n(low.minKcal) + ' 大卡。長期吃得更少，容易頭暈、掉肌肉、掉頭髮。' + (glucose ? '你有吃降血糖的藥，還可能低血糖，請先問醫師。' : '')),
+    p('所以建議你每天吃 ', h('b', fmtPts(low.minPoints) + ' 點'), '。' + (low.weeks
+      ? (wk > 0 && low.weeks > wk ? '這樣 ' + wk + ' 週到不了目標，' : '') + '大約要 ' + low.weeks + ' 週，慢一點，但比較安全。'
+      : '照目前的估算，這樣體重不太會變，到不了目標；要先多動一點。')),
     h('button.pri.full', { type: 'button', style: { marginTop: '10px', minHeight: '44px' }, onclick: () => pick('min') }, '改成每天 ' + fmtPts(low.minPoints) + ' 點（建議）'),
     h('button.ghost.full', { type: 'button', style: { marginTop: '8px', minHeight: '44px' }, onclick: () => pick('keep') }, '我知道風險，維持 ' + fmtPts(low.daily) + ' 點'),
-    tip('你一天大約用掉 ' + b.tdee.toLocaleString() + ' 大卡' + (b.tdeeSource === 'adaptive' ? '（公式 ' + b.tdeeFormula.toLocaleString() + '，跟你的記錄各算一半）' : '（用公式估算）') + '。',
-      h('br'), '照你的目標，每週要瘦 ' + (Math.round(b.weeklyLossKg * 100) / 100) + ' 公斤，每天就要少吃約 ' + Math.round(b.deficitKcal / 7) + ' 大卡，所以只剩 ' + fmtPts(low.daily) + ' 點（1 點約 40 大卡）。',
-      h('br'), '最低 ' + low.minKcal.toLocaleString() + ' 大卡是一般減重飲食常用的低標。想吃得比這更少，要由醫師看著做。'),
+    tip('以上都是估算，1 點約 40 大卡。一天用掉多少，是' + (b.tdeeSource === 'adaptive' ? '公式算的 ' + n(b.tdeeFormula) + ' 大卡和你的記錄各算一半。' : '用公式算的。') + '想吃得比最低還少，要由醫師看著做。'),
     h('p.tiny.mu', { style: { margin: '6px 0 0' } }, '之後可以在「設定」的「個人資料與每日預算」改。'));
 }

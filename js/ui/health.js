@@ -1,11 +1,10 @@
 /* 設定頁：Health Connect 同步（只在 APK 中可用；網頁版顯示說明） */
 import { S, L, commit, commitLocal, uid } from '../state.js';
+import { hasUndo, applyImport, undoImport, undoText } from '../undo.js';
 import { h, toast, tip } from './common.js';
 import { latestText } from '../records.js';
-import { isNative, healthPlugin, diagnose, readHealth, buildRecords, planHealth, applyHealth, autoDue, autoPlan, readHealthQuiet } from '../health.js';
+import { isNative, healthPlugin, diagnose, readHealth, buildRecords, planHealth, autoDue, autoPlan, readHealthQuiet } from '../health.js';
 
-const UNDO_KEY = 'metapulse-v1-undo';
-const hasUndo = () => { try { return !!localStorage.getItem(UNDO_KEY); } catch (e) { return false; } };
 
 /** 打開 App、切回 App 時自動匯入 Omron 的新量測（只在 APK；10 分鐘內不重讀；設定可關） */
 let autoBusy = false;
@@ -19,8 +18,7 @@ export async function autoHealth() {
     const p = autoPlan(raw, S);
     const n = p.add.length + p.merge.length;
     if (!n) return;
-    try { localStorage.setItem(UNDO_KEY, JSON.stringify({ entries: S.entries, activity: S.activity || [] })); } catch (e) { /* 空間不足時不保留復原 */ }
-    applyHealth(S, p, uid);
+    applyImport(S, p, uid);
     L.lastHC = { at: Date.now(), added: n }; commitLocal();
     commit();
     toast('已從 Omron 匯入 ' + n + ' 筆（設定可復原）');
@@ -84,8 +82,7 @@ export function healthPart() {
       h('div', '骨骼肌、內臟脂肪、身體年齡不會存進 Health Connect，之後可以用 Omron 匯出的 CSV 檔案匯入。')));
     if (nothing) return;
     go.onclick = () => {
-      try { localStorage.setItem(UNDO_KEY, JSON.stringify({ entries: S.entries, activity: S.activity || [] })); } catch (e) { /* 空間不足時不保留復原 */ }
-      applyHealth(S, p, uid);
+      applyImport(S, p, uid);
       L.lastHC = { at: Date.now(), added: p.add.length + p.merge.length }; commitLocal();
       commit(); drawSum();
       out.textContent = ''; out.append(h('div.notice.ok', '✓ 已匯入 ' + p.add.length + ' 筆、補上 ' + p.merge.length + ' 筆身體組成、運動消耗 ' + (p.act.add.length + p.act.update.length) + ' 天。'));
@@ -104,9 +101,8 @@ export function healthPart() {
   undo.onclick = () => {
     if (!undo.dataset.c) { undo.dataset.c = 1; undo.textContent = '再按一次確認取消'; setTimeout(() => { undo.dataset.c = ''; undo.textContent = '復原上次同步'; }, 3000); return; }
     try {
-      const p = JSON.parse(localStorage.getItem(UNDO_KEY));
-      S.entries = p.entries; S.activity = p.activity; localStorage.removeItem(UNDO_KEY);
-      commit(); undo.style.display = 'none'; out.textContent = ''; out.append(h('div.notice.ok', '已復原到上次同步之前。')); toast('已復原');
+      const r = undoImport(S);
+      commit(); undo.style.display = 'none'; out.textContent = ''; out.append(h('div.notice.ok', undoText(r))); toast('已復原');
     } catch (e) { toast('復原失敗', true); }
   };
   return { sum: sumEl, body: [

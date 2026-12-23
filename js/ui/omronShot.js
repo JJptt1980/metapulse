@@ -4,9 +4,8 @@ import { h, icon, toast, tip, openSheet, closeSheet } from './common.js';
 import { localDate } from '../points.js';
 import { readOmronShot, shrinkImage } from '../gemini.js';
 import { shotRecords, planShot, shotLine } from '../omronShot.js';
-import { applyHealth } from '../health.js';
+import { applyImport } from '../undo.js';
 
-const UNDO_KEY = 'metapulse-v1-undo';
 const hasAI = () => !!(L.geminiKey && L.geminiModel);
 
 export function openShot() {
@@ -51,8 +50,7 @@ export function openShot() {
       if (!p.add.length && !p.merge.length) { out.append(h('div.notice.ok', { style: { marginTop: '8px' } }, '這些都已經有了，不用再存。')); return; }
       out.append(h('div.mu.tiny', { style: { marginTop: '6px' } }, '請對一下數字和截圖一樣再存；讀錯可以按「選 Omron 截圖」重來，存了也能在記錄列表修改。'),
         h('button.pri.full', { type: 'button', onclick: () => {
-          try { localStorage.setItem(UNDO_KEY, JSON.stringify({ entries: S.entries, activity: S.activity || [] })); } catch (e) { /* 空間不足時不保留復原 */ }
-          applyHealth(S, { ...p, act: { add: [], update: [] } }, uid);
+          applyImport(S, p, uid);
           commit(); closeSheet();
           toast('已存入 ' + (p.add.length + p.merge.length) + ' 筆（設定可復原）');
         } }, '確認存入'));

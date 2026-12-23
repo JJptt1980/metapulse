@@ -3,7 +3,7 @@
  * 健康資料只走剪貼簿或分享，不放進網址。 */
 import { L, commitLocal } from '../state.js';
 import { h, toast } from './common.js';
-import { capPlugin } from '../health.js';
+import { capPlugin, isNative } from '../health.js';
 
 export const AIS = {
   chatgpt: { name: 'ChatGPT', url: 'https://chatgpt.com/' },
@@ -32,11 +32,14 @@ export async function copyText(t, ta) {
   }
 }
 
-/** 打開預設 AI 的網站或 App（其他 AI 就不開） */
+/** 打開預設 AI 的網站或 App。真的打開才回傳 true（其他 AI 沒有網址、或被瀏覽器擋掉都是 false） */
 export function openAi() {
   const a = AIS[aiPick()];
   if (!a.url) return false;
-  window.open(a.url, '_blank', 'noopener');
+  if (isNative()) { window.open(a.url, '_blank', 'noopener'); return true; }   // APK 交給系統開，不會被擋
+  const w = window.open(a.url, '_blank');   // 加 noopener 的話，開成功也會回傳 null，分不出有沒有被擋
+  if (!w) return false;
+  try { w.opener = null; } catch (e) { /* 忽略 */ }
   return true;
 }
 
@@ -75,7 +78,7 @@ export const KEY_PROMPT = [
 export async function askAiForKey() {
   const ok = await copyText(KEY_PROMPT);
   if (ok && openAi()) toast('提示詞已複製，到 ' + aiName() + ' 貼上送出');
-  else if (ok) toast('提示詞已複製，貼到你的 AI 就好');
+  else if (ok) toast('提示詞已複製，請自己打開 AI 貼上');
   else if (await shareToAi(KEY_PROMPT) !== 'shared') toast('沒辦法複製，請打開「怎麼申請 API 金鑰」照著做', true);
 }
 
@@ -86,6 +89,6 @@ export async function askPlateau(text) {
   if (r === 'shared') return;
   if (r === 'cancel') { if (ok) toast('已取消分享，文字已複製，可以自己貼到 AI'); return; }
   if (ok && openAi()) toast('已複製最近 4 週和前 4 週的比較，到 ' + aiName() + ' 貼上送出');
-  else if (ok) toast('已複製，貼到你的 AI 就好');
+  else if (ok) toast('已複製，請自己打開 AI 貼上');
   else toast('沒辦法自動複製，請到圖表頁「回診報告」→「停滯期」', true);
 }

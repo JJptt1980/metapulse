@@ -73,7 +73,7 @@ const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(
 /** 標題列空間小：疊成兩行小字（第一行狀態、第二行時間或補充） */
 const shortSync = t => /連線中/.test(t) ? ['☁ 連線中…', ''] : /同步中/.test(t) ? ['☁ 同步中…', '']
   : /^已存到|^已和/.test(t) ? ['☁ 已同步', hhmm()] : /重新登入|登入失敗/.test(t) ? ['☁ 未備份', '點我登入']
-  : /同步失敗|存到 Google Drive 失敗/.test(t) ? ['☁ 未備份', '在手機裡'] : /準備好|載入失敗/.test(t) ? ['☁ 未登入', ''] : [t, ''];
+  : /同步失敗|存到 Google Drive 失敗|^讀不到/.test(t) ? ['☁ 未備份', '在手機裡'] : /準備好|載入失敗/.test(t) ? ['☁ 未登入', ''] : [t, ''];
 const drawSync = t => {
   const [a, b] = shortSync(t);
   syncEl.textContent = '';
@@ -85,7 +85,8 @@ syncEl.onclick = () => { if (linked() && !ready()) connect(true); };
 onDrive((t, ev) => {
   drawSync(t);
   if (ev === 'pushed') toast('✓ 已存到 Google Drive');
-  if (ev === 'push-failed') toast('✗ 存到雲端失敗，資料還在手機裡', true);
+  if (ev === 'push-failed') toast(/^讀不到/.test(t) ? '✗ 讀不到雲端備份，這次沒備份成功，資料還在手機裡' : '✗ 存到雲端失敗，資料還在手機裡', true);
+  if (ev === 'broken-kept') toast('雲端舊備份壞了，已另外留一份，再存了新的', true);
   if (ev === 'pulled') toast('已從 Google Drive 載入');
   if (ev === 'need-auth' && pending()) askBackupSoon();   // 背景換權杖也失敗、真的有沒存的，才問要不要登入
   if ((ev === 'pushed' || ev === 'synced') && tab === 'today' && !sheetOpen()) renderToday($('p-today')); // 備份提醒消失

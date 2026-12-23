@@ -45,7 +45,6 @@ async function findFile(name) {
 }
 async function findId(name) { const f = await findFile(name); return f ? f.id : null; }
 
-/** 備份到 Drive */
 /**
  * Google 的權杖大約 1 小時就過期：先在背景無聲換一張新的（不跳視窗），
  * 換不到（Google 要使用者自己按）才回傳 false
@@ -62,41 +61,78 @@ function refreshToken() {
   return p;
 }
 
+/** 記住「還有沒存上去的」，之後登入、切回來或下次修改時補傳 */
+function markPending() { if (L.driveLinked && !L.drivePending) { L.drivePending = true; commitLocal(); } }
+
+const multipart = (name, content) => {
+  const bd = 'mpb' + Date.now();
+  return { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body: new Blob([
+    '--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name, parents: ['appDataFolder'] })
+      + '\r\n--' + bd + '\r\nContent-Type: application/json\r\n\r\n', content, '\r\n--' + bd + '--']) };
+};
+const createFile = async (name, content) => (await (await gfetch(UPLOAD + '?uploadType=multipart&fields=id', multipart(name, content))).json()).id;
+
+/** 把下載的內容變成記錄；看不懂（壞掉）回傳 null */
+function parseRemote(text) {
+  try {
+    const d = JSON.parse(text);
+    if (!d || !Array.isArray(d.entries) || !Array.isArray(d.meals)) return null;
+    const remote = normalizeState(d); remote.ts = +d.ts || 0;
+    return remote;
+  } catch (e) { return null; }
+}
+
+/**
+ * 讀雲端自己的存檔。回傳 null＝雲端確定沒有檔案；{id, remote}＝讀到了；{id, broken: 原始內容}＝檔案真的壞掉。
+ * 讀不到（斷線、伺服器錯誤）會丟出錯誤：不知道雲端有什麼，就不准寫。
+ */
+async function readRemote() {
+  try {
+    if (!fid) fid = await findId(FN);
+    if (!fid) return null;
+    const id = fid;   // 另一個同步可能同時在換 fid，寫回時要用讀到的這個
+    const get = async () => (await gfetch(API + '/' + id + '?alt=media')).blob();
+    const blob = await get(), text = await blob.text(), remote = parseRemote(text);
+    if (remote) return { id, remote };
+    const again = await (await get()).text(), r2 = parseRemote(again);   // 再讀一次，確定不是傳到一半
+    if (r2) return { id, remote: r2 };
+    if (again !== text) throw new Error('unstable');
+    return { id, broken: blob };
+  } catch (e) {
+    if (e.message === 'auth') throw e;
+    fid = null;   // 檔案可能換了：下次重新找
+    throw new Error('read');
+  }
+}
+const failText = e => e.message === 'auth' ? 'Google Drive 需要重新登入（點這裡）'
+  : e.message === 'read' ? '讀不到雲端的備份，這次沒有備份成功，資料還在手機裡（下次修改或切回 App 會再試）'
+    : '存到 Google Drive 失敗，資料還在手機裡（點這裡重新登入）';
+
 /** 備份到 Drive（存不上去時記住「還有沒存的」，之後登入或切回來會自動補傳；資料一直都在手機裡） */
 export async function pushRemote(retry = true) {
   if (!ready() && !(await refreshToken())) {
-    if (L.driveLinked && !L.drivePending) { L.drivePending = true; commitLocal(); }
+    markPending();
     emit('Google Drive 需要重新登入（點這裡）', 'need-auth'); return false;
   }
   try {
-    if (!fid) fid = await findId(FN);
-    if (fid) { // 寫入前先合併雲端的版本，避免蓋掉另一台裝置的新記錄
-      try {
-        const d = await (await gfetch(API + '/' + fid + '?alt=media')).json();
-        if (d && typeof d === 'object') {
-          const remote = normalizeState(d); remote.ts = +d.ts || 0;
-          const merged = normalizeState(mergeStates(JSON.parse(JSON.stringify(S)), remote)); merged.ts = Math.max(+S.ts || 0, remote.ts);
-          if (!sameData(merged, S)) replaceState(merged, true);
-        }
-      } catch (e) { if (e.message === 'auth') throw e; }
+    const got = await readRemote();   // 寫入前先讀雲端；讀不到就在這裡停住，不會往下寫
+    if (got && got.remote) {          // 合併雲端的版本，避免蓋掉另一台裝置的新記錄
+      const merged = normalizeState(mergeStates(JSON.parse(JSON.stringify(S)), got.remote)); merged.ts = Math.max(+S.ts || 0, got.remote.ts);
+      if (!sameData(merged, S)) replaceState(merged, true);
     }
+    // 雲端那份壞掉：先原封不動另存一份，存好了才寫新的（另存失敗會丟錯，不會蓋掉）
+    if (got && got.broken && got.broken.size) await createFile('metapulse-broken-' + Date.now() + '.json', got.broken);
     const data = JSON.stringify(S);
-    if (fid) {
-      await gfetch(UPLOAD + '/' + fid + '?uploadType=media', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: data });
-    } else {
-      const bd = 'mpb' + Date.now();
-      const body = '--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: FN, parents: ['appDataFolder'] })
-        + '\r\n--' + bd + '\r\nContent-Type: application/json\r\n\r\n' + data + '\r\n--' + bd + '--';
-      const r = await gfetch(UPLOAD + '?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body });
-      fid = (await r.json()).id;
-    }
+    if (got) await gfetch(UPLOAD + '/' + got.id + '?uploadType=media', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: data });
+    else fid = await createFile(FN, data);
     L.lastBackup = Date.now(); L.drivePending = false; commitLocal();
     emit('已存到 Google Drive', 'pushed');
+    if (got && got.broken) emit(null, 'broken-kept');
     return true;
   } catch (e) {
     if (e.message === 'auth' && retry) return pushRemote(false);   // 權杖剛好過期：換新後再試一次
-    if (L.driveLinked && !L.drivePending) { L.drivePending = true; commitLocal(); }
-    emit(e.message === 'auth' ? 'Google Drive 需要重新登入（點這裡）' : '存到 Google Drive 失敗，資料還在手機裡（點這裡重新登入）', 'push-failed');
+    markPending();
+    emit(failText(e), 'push-failed');
     return false;
   }
 }
@@ -109,11 +145,10 @@ export function schedPush() {
 
 /** 連線或同步時：把雲端那份和這支手機的合併（不會整份蓋掉），有差異再各自更新 */
 async function pullAndMerge() {
-  fid = await findId(FN);
-  if (!fid) { await pushRemote(); return; }
-  const d = await (await gfetch(API + '/' + fid + '?alt=media')).json();
-  if (!d || typeof d !== 'object') { await pushRemote(); return; }
-  const remote = normalizeState(d); remote.ts = +d.ts || 0;
+  fid = null;                                                    // 重新找一次檔案
+  const got = await readRemote();
+  if (!got || !got.remote) { await pushRemote(); return; }       // 沒有檔案就新建；壞掉的由 pushRemote 先留一份
+  const remote = got.remote;
   const local = JSON.parse(JSON.stringify(S));
   const merged = normalizeState(mergeStates(local, remote)); merged.ts = Math.max(+local.ts || 0, +remote.ts || 0);
   const localChanged = !sameData(merged, local), remoteChanged = !sameData(merged, remote);
@@ -137,7 +172,7 @@ export function connect(interactive, chooseAccount) {
       if (quiet) { quiet.done(true); return; }   // 背景換新：拿到就好，由呼叫的地方接著存
       L.driveLinked = true; commitLocal();
       await fetchAccount();
-      try { await pullAndMerge(); } catch (e) { emit('和 Google Drive 同步失敗，資料還在手機裡（點這裡重新登入）', 'push-failed'); }
+      try { await pullAndMerge(); } catch (e) { markPending(); emit(failText(e), 'push-failed'); }
       emit(null, 'linked');
     },
     error_callback: () => { if (quiet) { quiet.done(false); return; } emit('Google Drive 需要重新登入（點這裡）', 'need-auth'); },
@@ -162,7 +197,7 @@ export function forgetLocal() {
 export async function syncNow() {
   if (!ready()) { connect(true); return; }
   emit('同步中…');
-  try { await pullAndMerge(); } catch (e) { emit('和 Google Drive 同步失敗，資料還在手機裡', 'push-failed'); }
+  try { await pullAndMerge(); } catch (e) { markPending(); emit(failText(e), 'push-failed'); }
 }
 
 /** 只讀取同步版的備份檔（不寫入、不修改、不刪除） */

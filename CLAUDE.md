@@ -62,6 +62,7 @@ There is no build or lint step. Tests import the pure modules in `js/` directly.
 - `sync.js`: merge two states by id (newer `ts` wins), with tombstones in `S.deleted` and `activity` merged by date. The merged collections are listed in `COLS` (entries, meals, foodLibrary, fasts, medLog, exercise, symptoms); a new synced collection must be added there.
 - `sync.js` also has `backupReminder` (today-tab "too long without backup" banner).
 - `omron.js`: parses Omron CSV files and builds an import plan via `planMeasurements`. Undo shares `metapulse-v1-undo` with Health Connect.
+- `undo.js`: every import (Health Connect, Omron CSV, Omron screenshot) goes through `applyImport`, which saves the pre-import `{entries, activity}` plus `imp` (what that import added/filled). `undoImport` removes only that import; records the user added or edited afterwards stay. Never restore the whole snapshot.
 - `summary.js`: builds the plain-text data summary for AI, including daily food stats and fasting hours (`dailyFast`).
 - `report.js`: `doctorReport`, the 4/8/12-week visit report for the doctor (charts tab 「回診報告」); with 「給 AI」 ticked it goes between the AI prompt and the full `buildSummary`.
 - `safety.js`: reminders only, never blocking (numbers in `config.js` `SAFETY`):
@@ -94,7 +95,7 @@ There is no build or lint step. Tests import the pure modules in `js/` directly.
 
 **Drive** (`drive.js`):
 - Uses GSI token client with `drive.appdata` scope. The app's file is `metapulse.json`.
-- `pullAndMerge` and `pushRemote` always merge through `sync.js` before writing; they never overwrite.
+- `pullAndMerge` and `pushRemote` always merge through `sync.js` before writing; they never overwrite. `readRemote` must succeed first: if the cloud file can't be read, nothing is written (`drivePending` stays set, the user is told). A file that is really broken is first saved as `metapulse-broken-<time>.json`, then replaced.
 
 **UI** (`js/ui/*`):
 - Hand-built DOM with `h()` from `ui/common.js`, which also provides `fold`, `section`, `openSheet`, `toast`, and `kvTable`.

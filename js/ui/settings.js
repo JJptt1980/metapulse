@@ -8,7 +8,7 @@ import { libraryManager, packManager } from './library.js';
 import { itemCard } from './mealEditor.js';
 import { analyzeMeal, listModels, DEFAULT_MODELS } from '../gemini.js';
 import { syncCard } from './backup.js';
-import { paceTip } from './pace.js';
+import { paceTip, setLowChoice } from './pace.js';
 import { labHints } from '../labs.js';
 import { dangerCard } from './reset.js';
 import { linked } from '../drive.js';
@@ -150,6 +150,9 @@ function profileCard() {
       ['每日蛋白質', b.proteinTarget, 0, 'g', pg.adjusted ? '依體重自動算：調整體重 ' + pg.basis + ' kg × ' + pg.perKg : '依體重自動算：' + pg.basis + ' kg × ' + pg.perKg],
     ]));
     sum.append(tip('蛋白質目標會跟著最新體重自動變。體重超過理想體重（BMI 22，你是 ' + (pg.ibw || '–') + ' kg）時，不用實際體重乘，改用「調整體重」＝理想體重 + 0.4 ×（實際 − 理想），因為脂肪本身不太需要蛋白質；體重很重的人直接乘會高估很多。減重期間一般建議每公斤 1.2～1.5 g。有腎臟病的人，蛋白質要吃多少請先問醫師。'));
+    if (b.low) sum.append(h('div.notice.small', { style: { marginTop: '6px' } },
+      '⚠ 照你的目標算，每天只有 ' + b.low.daily + ' 點（約 ' + b.low.kcal + ' 大卡），低於最低 ' + b.low.minKcal.toLocaleString() + ' 大卡，長期這樣吃有危險。' + (b.low.weeks ? '改吃最低，大約 ' + b.low.weeks + ' 週到目標。' : ''),
+      pills([['min', '改成 ' + b.low.minPoints + ' 點'], ['keep', '維持 ' + b.low.daily + ' 點']], b.low.choice, v => { setLowChoice(v); drawSum(); }, 'seg')));
     { const pt = paceTip(); if (pt) sum.append(pt); }
     { const lh = labHints(S.labs, (S.prefs || {}).meds); if (lh.kidney) sum.append(h('div.notice.small', { style: { marginTop: '6px' } }, pic('blood'), lh.kidney)); }
     if (b.capped) sum.append(h('div.notice.small', '你設定的速度大約每週減 ' + r2(b.wantedPct) + '%，超過安全上限（每週體重的 1%），已改用 1% 計算。'));

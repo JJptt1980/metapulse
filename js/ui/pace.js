@@ -1,6 +1,6 @@
 /* 點數低於保底的警告＋依體重速度的建議：一行，點了展開說明（飲食運動、設定、身體、週報共用） */
-import { S, L, plan, commitLocal, currentWeight } from '../state.js';
-import { h, pic } from './common.js';
+import { S, L, plan, commit, commitLocal, currentWeight } from '../state.js';
+import { h, pic, fmtPts, toast } from './common.js';
 import { localDate, budget } from '../points.js';
 import { paceAdvice, moveAdvice } from '../safety.js';
 
@@ -50,4 +50,30 @@ export function tdeeSwitchCard(rerender) {
   }
   kids.push(h('button.pri.full', { type: 'button', style: { marginTop: '8px' }, onclick: ok }, '知道了'));
   return h('div.card', { style: { borderColor: 'var(--ac)', borderWidth: '2px' } }, ...kids);
+}
+
+/** 選「改吃最低熱量」或「維持原設定」；設定頁也用這個改選 */
+export function setLowChoice(v) {
+  const low = plan().low;
+  S.profile.lowChoice = v;
+  S.profile.lowKeepPts = v === 'keep' && low ? low.daily : 0;
+  commit();
+}
+
+/** 照設定算出來的點數低於最低熱量：講清楚達不到、有危險，讓使用者自己選。選過就不再出現（除非又低了 3 點以上） */
+export function lowBudgetCard(rerender) {
+  const b = plan(), low = b.ok && b.low;
+  if (!low || low.choice) return null;
+  const pick = v => { setLowChoice(v); toast(v === 'min' ? '每天改成 ' + fmtPts(low.minPoints) + ' 點' : '維持每天 ' + fmtPts(low.daily) + ' 點'); rerender && rerender(); };
+  const wk = +S.profile.targetWeeks, goal = '減到 ' + S.profile.targetWeight + ' 公斤';
+  const glucose = ((S.prefs || {}).meds || []).some(m => m && m.name && m.glucose);
+  const p = (...k) => h('p.small', { style: { margin: '6px 0 0' } }, ...k);
+  return h('div.card', { style: { borderColor: 'var(--warn)', borderWidth: '2px' } },
+    h('b', '⚠ 照這個設定，沒辦法健康地瘦'),
+    p('想' + (wk > 0 ? '在 ' + wk + ' 週內' : '照現在的速度') + goal + '，每天只能吃 ', h('b', fmtPts(low.daily) + ' 點'), '（約 ' + low.kcal + ' 大卡），比一般建議的最低 ' + low.minKcal.toLocaleString() + ' 大卡還少。'),
+    p('長期吃這麼少會有危險：容易頭暈、掉肌肉、掉頭髮。' + (glucose ? '你有吃降血糖的藥，還可能低血糖，請先問醫師。' : '')),
+    p('改成每天 ', h('b', fmtPts(low.minPoints) + ' 點'), low.weeks ? '，大約要 ' + low.weeks + ' 週才會到目標（估算）。' : '，照目前的估算體重不太會變，可以先多動一點。'),
+    h('button.pri.full', { type: 'button', style: { marginTop: '10px', minHeight: '44px' }, onclick: () => pick('min') }, '改成每天 ' + fmtPts(low.minPoints) + ' 點（建議）'),
+    h('button.ghost.full', { type: 'button', style: { marginTop: '8px', minHeight: '44px' }, onclick: () => pick('keep') }, '我知道風險，維持 ' + fmtPts(low.daily) + ' 點'),
+    h('p.tiny.mu', { style: { margin: '6px 0 0' } }, '之後可以在「設定」的「個人資料與每日預算」改。'));
 }

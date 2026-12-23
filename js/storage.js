@@ -24,7 +24,7 @@ export function defaultProfile() {
   return {
     height: 0, sex: 'M', birthYear: 0, weight: 0, targetWeight: 0, targetWeeks: 0,
     weeklyLossPct: 0,      // 0 = 使用預設（config.BUDGET.defaultWeeklyLossPct）
-    bmrManual: 0, activity: 1.2, proteinPerKg: 1.2, floorPoints: 0, halfLife: 120,
+    bmrManual: 0, activity: 1.2, proteinPerKg: 1.2, floorPoints: 0, lowChoice: '', lowKeepPts: 0, halfLife: 120,
   };
 }
 

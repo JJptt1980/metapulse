@@ -78,6 +78,7 @@ export const STRENGTH = ['weights', 'band', 'bodyweight'];
 
 /** 安全提醒與保住肌肉（只提醒、不擋操作） */
 export const SAFETY = {
+  minKcalM: 1500, minKcalF: 1200,   // 每天最低熱量（一般減重飲食常用的低標）；算出來更低就警示，讓使用者自己選（points.js budget 的 low）
   hypoHours: 16,            // 有降血糖藥、斷食超過幾小時就提醒留意低血糖
   doseUpDays: 14,           // 加劑量後幾天內，依施打週期一律建議比較溫和的方案
   paceFastPct: 1,           // 點數旁的步調建議：趨勢體重每週掉超過 1% 算偏快

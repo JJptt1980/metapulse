@@ -80,3 +80,19 @@ test('只超過上限一點點時不提示，但仍以 1% 計算', () => {
   assert.equal(b.capped, false);
   assert.ok(Math.abs(b.weeklyLossKg - 1.053) < 1e-9);
 });
+
+test('點數低於最低熱量：只警示、讓使用者選', () => {
+  const now = new Date(2026, 11, 23), P = { weight: 100, height: 175, birthYear: 1980, sex: 'M', targetWeight: 80, targetWeeks: 24, tdeeOverride: 1700 };
+  const a = budget(P, now);
+  assert.ok(a.dailyPoints < 37.5 && a.low.daily === a.dailyPoints && a.low.choice === null);   // 沒選之前不偷改
+  assert.equal(a.low.minPoints, 37.5);
+  assert.equal(a.low.weeks, Math.ceil(20 * 7700 / (200 * 7)));
+  assert.equal(budget({ ...P, lowChoice: 'min' }, now).dailyPoints, 37.5);
+  const k = budget({ ...P, lowChoice: 'keep', lowKeepPts: a.dailyPoints }, now);
+  assert.equal(k.dailyPoints, a.dailyPoints); assert.equal(k.low.choice, 'keep');
+  assert.equal(budget({ ...P, lowChoice: 'keep', lowKeepPts: a.dailyPoints + 3 }, now).low.choice, null);   // 又低 3 點：重問
+  assert.equal(budget({ ...P, sex: 'F' }, now).low.minPoints, 30);
+  assert.equal(budget({ ...P, tdeeOverride: 1300 }, now).low.weeks, null);                       // 吃到低標就不會變輕
+  assert.equal(budget({ ...P, tdeeOverride: 3000 }, now).low, null);                              // 夠高不警示
+  assert.equal(budget({ ...P, targetWeight: 100, tdeeOverride: 1300 }, now).low, null);           // 沒有要減重不警示
+});

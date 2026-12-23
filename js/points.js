@@ -70,14 +70,31 @@ export function budget(p, now = new Date()) {
   if (weeklyLossKg > maxKg) { capped = weeklyLossKg - maxKg > 0.02; weeklyLossKg = maxKg; } // 差 20 g 以內不提示
   weeklyLossKg = Math.min(weeklyLossKg, toLose); // 不要超過剩下要減的量
   const deficitKcal = Math.round(weeklyLossKg * BUDGET.kcalPerKgFat);
-  const poolPoints = Math.max(0, roundTo((tdee * 7 - deficitKcal) / BUDGET.kcalPerPoint));
+  const rawPool = Math.max(0, roundTo((tdee * 7 - deficitKcal) / BUDGET.kcalPerPoint));
+  const low = lowBudget(p, tdee, rawPool, toLose);
+  const poolPoints = low && low.choice === 'min' ? low.minPoints * 7 : rawPool;
   const floorPoints = +p.floorPoints > 0 ? +p.floorPoints : roundTo(bmr / BUDGET.kcalPerPoint);
   const proteinTarget = proteinGoal(weight, +p.height, +p.proteinPerKg || BUDGET.proteinPerKgDefault).target;
   return {
     ok: true, bmr, bmrSource, tdee, tdeeFormula, tdeeSource: +p.tdeeOverride > 0 ? 'adaptive' : 'formula', weeklyLossKg, weeklyLossPct: weight ? weeklyLossKg / weight * 100 : 0,
     wantedPct, capped, deficitKcal, poolPoints, floorPoints, proteinTarget,
-    dailyPoints: roundTo(poolPoints / 7),
+    dailyPoints: roundTo(poolPoints / 7), low,
   };
+}
+
+/**
+ * 照目標算出來的每日點數低於最低熱量（男 1500／女 1200 大卡）時，回傳警示資料；沒有要減重或沒低於就是 null。
+ * 只警示、不強迫：p.lowChoice＝'min'（改吃最低熱量）或 'keep'（維持原設定，比 lowKeepPts 再低 3 點以上會重問）
+ * weeks＝改吃最低熱量大約要幾週到目標；null＝照目前估算的消耗，吃到最低熱量就不會變輕
+ */
+export function lowBudget(p, tdee, rawPool, toLose, cfg = SAFETY) {
+  const daily = roundTo(rawPool / 7), minKcal = p.sex === 'F' ? cfg.minKcalF : cfg.minKcalM;
+  const minPoints = roundTo(Math.min(minKcal, tdee) / BUDGET.kcalPerPoint);   // 消耗本來就比低標少的人，用消耗當低標
+  if (!(toLose > 0) || daily >= minPoints) return null;
+  const gap = tdee - minPoints * BUDGET.kcalPerPoint;
+  const weeks = gap >= 25 ? Math.ceil(toLose * BUDGET.kcalPerKgFat / (gap * 7)) : null;
+  const choice = p.lowChoice === 'min' ? 'min' : p.lowChoice === 'keep' && daily > (+p.lowKeepPts || 0) - 3 ? 'keep' : null;
+  return { daily, kcal: Math.round(daily * BUDGET.kcalPerPoint), minPoints, minKcal: Math.round(minPoints * BUDGET.kcalPerPoint), weeks, choice };
 }
 
 /**

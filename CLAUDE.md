@@ -48,6 +48,7 @@ There is no build or lint step. Tests import the pure modules in `js/` directly.
 - `config.js`: all tunable coefficients (`POINTS`, `BUDGET`, `PORTION`, `FASTING`, `LONGTERM`). Change numbers here, not inline.
 - `points.js`:
   - Points: `protein×4/50 + carb×4/40 + fat×9/35 − fiber/5`, never below 0, rounded to 0.5.
+  - `budget().low` (`lowBudget`): set when the goal gives fewer daily points than the minimum (`SAFETY.minKcalM/F`, 1500/1200 kcal). It only warns: `lowBudgetCard` (`ui/pace.js`) on the today tab lets the user pick `profile.lowChoice` `'min'` (use the minimum) or `'keep'` (stay; asks again if the budget drops 3+ points below `lowKeepPts`), changeable in settings. Never raise the budget without the user choosing it.
   - BMR/TDEE; 7-day rolling pool `(TDEE×7 − weekly deficit)/40`; daily floor `BMR/40`; exercise refund.
 - `units.js`, `foods.js`: serving/gram/fist conversion and food-library search.
 - `fasting.js`: current fast, the 「依施打週期」 week table (`hybridWeek`; days 1–7 editable by the user in `S.prefs.hybridDays`, read through `hybridCfg`; it is a rule of thumb, not clinical evidence, and the UI says so), stages shifted by big meals, end/percent, hybrid-mode suggestion, eating window.

@@ -17,7 +17,7 @@ import { latestAdviceCard } from './advice.js';
 import { fastingCard, longTermCard, fastInfo, openGuessSheet, openJournal } from './fasting.js';
 import { guessFasts } from '../fasting.js';
 import { lowProteinMeal } from '../safety.js';
-import { paceTip, tdeeSwitchCard, lowBudgetCard } from './pace.js';
+import { paceTip, tdeeSwitchCard, lowBudgetCard, calmTip } from './pace.js';
 import { recipeButton } from './recipe.js';
 
 const r1 = x => Math.round(x * 10) / 10;
@@ -127,6 +127,7 @@ export function renderToday(root) {
       // 斷食中：存摺縮成兩行，畫面留給斷食
       top.append(h('div.small.num.one', { style: { fontWeight: 650 } }, '今日剩餘 ' + fmtPts(td.left) + ' 點・' + label + ' ' + fmtPts(bal)),
         h('div.mu.tiny.num.one', '今日 ' + Math.round(td.kcal) + ' 大卡・' + (b.proteinTarget - td.protein > 0 ? '蛋白質還差 ' + Math.round(b.proteinTarget - td.protein) + ' g' : '蛋白質已達標')));
+      { const calm = calmTip(td); if (calm) top.append(calm); }
     } else {
       // 今日剩餘放最大；蛋白質也寫「還差多少」，跟點數一樣看剩下的
       const pGap = Math.round(b.proteinTarget - td.protein);
@@ -139,7 +140,9 @@ export function renderToday(root) {
           h('div.bar', h('i', { style: { width: (b.proteinTarget > 0 ? Math.min(100, td.protein / b.proteinTarget * 100) : 0) + '%' } }))),
         h('div.ring', ring(total ? Math.max(0, bal) / total : 0, bal < 0),
           h('div.c', h('span.mu.tiny.one', bal < 0 ? '存摺透支' : label), h('b.num', fmtPts(Math.abs(bal))), h('span.mu.tiny.num', '/ ' + fmtPts(total))))));
-      const low = new Date().getHours() >= 20 && td.eaten > 0 && td.eaten < b.floorPoints;
+      const calm = calmTip(td, { marginTop: '6px' });
+      if (calm) top.append(calm);
+      const low = !calm && new Date().getHours() >= 20 && td.eaten > 0 && td.eaten < b.floorPoints;
       top.append(h('div.mu.tiny.num.one', { style: { marginTop: '6px', color: low ? 'var(--warn)' : '' } },
         low ? '今天只吃 ' + fmtPts(td.eaten) + ' 點，少於基本需要的 ' + b.floorPoints + ' 點，記得吃夠'
           : '今日 ' + Math.round(td.kcal) + ' 大卡' + (td.refund ? '・運動 +' + fmtPts(td.refund) : '') + '・存摺只算有記錄的日子'));

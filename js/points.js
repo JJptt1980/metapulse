@@ -97,6 +97,12 @@ export function lowBudget(p, tdee, rawPool, toLose, cfg = SAFETY) {
   return { daily, kcal: Math.round(daily * BUDGET.kcalPerPoint), minPoints, minKcal: Math.round(minPoints * BUDGET.kcalPerPoint), weeks, choice };
 }
 
+/** 超出額度、但還沒吃超過最低建議：回傳離最低還少幾點（0＝剛好）；其他情況 null。low＝budget().low */
+export function notReallyOver(low, eaten, budgetPts) {
+  if (!low || !(eaten > budgetPts) || eaten > low.minPoints) return null;
+  return roundTo(low.minPoints - eaten);
+}
+
 /**
  * 每天蛋白質目標：體重超過理想體重（BMI 22）時，用「調整體重」＝理想 + 0.4 ×（實際 − 理想）來乘，
  * 不然體重很重的人會算出很誇張的量（脂肪組織本身不太需要蛋白質）。沒有身高就用實際體重。

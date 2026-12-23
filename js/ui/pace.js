@@ -1,7 +1,7 @@
 /* 點數低於保底的警告＋依體重速度的建議：一行，點了展開說明（飲食運動、設定、身體、週報共用） */
 import { S, L, plan, commit, commitLocal, currentWeight } from '../state.js';
 import { h, pic, tip, fmtPts, toast } from './common.js';
-import { localDate, budget } from '../points.js';
+import { localDate, budget, notReallyOver } from '../points.js';
 import { paceAdvice, moveAdvice } from '../safety.js';
 
 export function paceTip(style = {}) {
@@ -82,4 +82,14 @@ export function lowBudgetCard(rerender) {
     h('button.ghost.full', { type: 'button', style: { marginTop: '8px', minHeight: '44px' }, onclick: () => pick('keep') }, '我知道風險，維持 ' + fmtPts(low.daily) + ' 點'),
     tip('以上都是估算，1 點約 40 大卡。一天用掉多少，是' + (b.tdeeSource === 'adaptive' ? '公式算的 ' + n(b.tdeeFormula) + ' 大卡和你的記錄各算一半。' : '用公式算的。') + '想吃得比最低還少，要由醫師看著做。'),
     h('p.tiny.mu', { style: { margin: '6px 0 0' } }, '之後可以在「設定」的「個人資料與每日預算」改。'));
+}
+
+/** 點數卡：超出額度但其實沒吃太多（額度是目標太急才這麼低）→ 一行安心話，點了展開說明 */
+export function calmTip(td, style = {}) {
+  const low = plan().low, gap = notReallyOver(low, td.eaten, td.budget);
+  if (gap === null) return null;
+  const left = gap > 0 ? '還少 ' + fmtPts(gap) + ' 點' : '剛剛好';
+  return h('details.tip', { style: { marginTop: '4px', ...style } },
+    h('summary', { style: { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--ac-tx)', fontWeight: 600 } }, 'ⓘ 不算吃太多，' + (gap > 0 ? '離最低建議' + left : '剛好是最低建議')),
+    h('div', '不用緊張。你的目標設得比較急，算出來的額度才只有 ' + fmtPts(td.budget) + ' 點。一般減重建議每天至少吃 ' + fmtPts(low.minPoints) + ' 點，你今天吃了 ' + fmtPts(td.eaten) + ' 點，' + left + '。'));
 }

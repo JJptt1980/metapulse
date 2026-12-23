@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pointsOf, roundTo, bmrMifflin, budget, usage, addDays, localDate } from '../js/points.js';
+import { pointsOf, roundTo, bmrMifflin, budget, notReallyOver, usage, addDays, localDate } from '../js/points.js';
 
 test('點數公式與四捨五入到 0.5', () => {
   // 蛋白質 25g → 2；碳水 40g → 4；脂肪 10g → 2.571；纖維 5g → −1  ⇒ 7.571 → 7.5
@@ -95,4 +95,13 @@ test('點數低於最低熱量：只警示、讓使用者選', () => {
   assert.equal(budget({ ...P, tdeeOverride: 1300 }, now).low.weeks, null);                       // 吃到低標就不會變輕
   assert.equal(budget({ ...P, tdeeOverride: 3000 }, now).low, null);                              // 夠高不警示
   assert.equal(budget({ ...P, targetWeight: 100, tdeeOverride: 1300 }, now).low, null);           // 沒有要減重不警示
+});
+
+test('超出額度但沒吃到最低建議：不算吃太多', () => {
+  const low = { minPoints: 37.5 };
+  assert.equal(notReallyOver(low, 29.5, 18), 8);
+  assert.equal(notReallyOver(low, 37.5, 25), 0);
+  assert.equal(notReallyOver(low, 40, 25), null);      // 真的吃超過最低建議
+  assert.equal(notReallyOver(low, 20, 25), null);      // 沒超出額度
+  assert.equal(notReallyOver(null, 60, 50), null);     // 額度本來就正常
 });

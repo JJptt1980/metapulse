@@ -4,7 +4,9 @@
 
 個人用的飲食點數、斷食與用藥記錄網頁 app。純前端、不需要伺服器，資料存在你自己的裝置。
 
-**線上使用：** https://killnopig.github.io/metapulse/
+**線上使用：** https://jjptt1980.github.io/metapulse/
+
+> 以前就在用的人：請繼續從原本的書籤或主畫面圖示打開，照常更新，不用換。記錄跟著網址存在你的裝置上，換網址會看到空的；想換的話，先在「設定」備份，再到新網址匯入。
 
 > 本 app 是個人記錄與趨勢檢視工具，不是醫療器材，不提供診斷、治療或用藥建議。點數、熱量與營養素（含 AI 辨識結果）都是粗略估算。
 
@@ -149,4 +151,4 @@ https://www.facebook.com/1466948699840024
 
 在這之前已發布的版本，仍依當時的 MIT 授權。
 
-申請 AI 的 API 金鑰：見 [apikey.html](https://killnopig.github.io/metapulse/apikey.html)（只有拍照辨識、AI 建議、週報 AI 總結需要；每個人用自己的金鑰）。
+申請 AI 的 API 金鑰：見 [apikey.html](https://jjptt1980.github.io/metapulse/apikey.html)（只有拍照辨識、AI 建議、週報 AI 總結需要；每個人用自己的金鑰）。

@@ -1,6 +1,6 @@
 /* 點數低於保底的警告＋依體重速度的建議：一行，點了展開說明（飲食運動、設定、身體、週報共用） */
 import { S, L, plan, commit, commitLocal, currentWeight } from '../state.js';
-import { h, pic, fmtPts, toast } from './common.js';
+import { h, pic, tip, fmtPts, toast } from './common.js';
 import { localDate, budget } from '../points.js';
 import { paceAdvice, moveAdvice } from '../safety.js';
 
@@ -36,8 +36,8 @@ export function tdeeSwitchCard(rerender) {
   const kids = [];
   if (src === 'adaptive') {
     const more = b.tdee >= b0.tdee;
-    kids.push(h('b', pic('chart'), '點數改用你自己的記錄來算了'),
-      h('p.small', { style: { margin: '6px 0 0' } }, '你已經記了夠多天的吃東西和體重。App 看了你最近這幾週吃了多少、體重掉了多少，算出你一天大約用掉 ', h('b', b.tdee + ' 大卡'), '（原本用公式猜的是 ' + b0.tdee + ' 大卡）。'),
+    kids.push(h('b', pic('chart'), '點數加入你自己的記錄來算了'),
+      h('p.small', { style: { margin: '6px 0 0' } }, '你已經記了夠多天的吃東西和體重。App 看了你最近這幾週吃了多少、體重掉了多少，再跟公式各算一半，算出你一天大約用掉 ', h('b', b.tdee + ' 大卡'), '（只用公式猜的是 ' + b0.tdee + ' 大卡）。'),
       h('p.small', { style: { margin: '6px 0 0' } }, '所以你每天可以吃的點數，從 ', h('b', b0.dailyPoints + ' 點'), ' 變成 ', h('b', b.dailyPoints + ' 點'), '。'),
       h('p.small', { style: { margin: '6px 0 0' } }, more
         ? '簡單說：你吃了這麼多，體重還是照樣掉，代表你的身體用掉的比公式猜的多，所以可以吃多一點。'
@@ -75,5 +75,8 @@ export function lowBudgetCard(rerender) {
     p('改成每天 ', h('b', fmtPts(low.minPoints) + ' 點'), low.weeks ? '，大約要 ' + low.weeks + ' 週才會到目標（估算）。' : '，照目前的估算體重不太會變，可以先多動一點。'),
     h('button.pri.full', { type: 'button', style: { marginTop: '10px', minHeight: '44px' }, onclick: () => pick('min') }, '改成每天 ' + fmtPts(low.minPoints) + ' 點（建議）'),
     h('button.ghost.full', { type: 'button', style: { marginTop: '8px', minHeight: '44px' }, onclick: () => pick('keep') }, '我知道風險，維持 ' + fmtPts(low.daily) + ' 點'),
+    tip('你一天大約用掉 ' + b.tdee.toLocaleString() + ' 大卡' + (b.tdeeSource === 'adaptive' ? '（公式 ' + b.tdeeFormula.toLocaleString() + '，跟你的記錄各算一半）' : '（用公式估算）') + '。',
+      h('br'), '照你的目標，每週要瘦 ' + (Math.round(b.weeklyLossKg * 100) / 100) + ' 公斤，每天就要少吃約 ' + Math.round(b.deficitKcal / 7) + ' 大卡，所以只剩 ' + fmtPts(low.daily) + ' 點（1 點約 40 大卡）。',
+      h('br'), '最低 ' + low.minKcal.toLocaleString() + ' 大卡是一般減重飲食常用的低標。想吃得比這更少，要由醫師看著做。'),
     h('p.tiny.mu', { style: { margin: '6px 0 0' } }, '之後可以在「設定」的「個人資料與每日預算」改。'));
 }

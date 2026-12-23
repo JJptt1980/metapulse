@@ -41,7 +41,8 @@ test('反推消耗：吃 2000、每週掉 0.5 kg → 約 2550 大卡', () => {
   const r = adaptiveTdee({ meals, entries, fasts: [], activity: [], exercise: [] }, 1700, 2400, today);
   assert.equal(r.ready, true);
   assert.ok(Math.abs(r.raw - 2550) < 10, String(r.raw));
-  assert.equal(r.tdee, r.raw);
+  assert.equal(r.fromLog, r.raw);
+  assert.equal(r.tdee, Math.round((r.raw + 2400) / 2));      // 跟公式各算一半
   assert.equal(r.clamped, false);
 });
 
@@ -54,7 +55,9 @@ test('反推消耗：資料不夠時說還差什麼；結果限制在公式 ±25
   for (let i = 1; i <= 28; i++) { const d = addDays(today, -i); meals.push(meal(d, 600)); if (i % 2) entries.push({ date: d, wt: 80 }); }
   const r = adaptiveTdee({ meals, entries, fasts: [] }, 1700, 2400, today);
   assert.equal(r.ready, true);
-  assert.equal(r.tdee, 1800);
+  assert.equal(r.fromLog, 1800);
+  assert.equal(r.tdee, 2100);
+  assert.equal(adaptiveTdee({ meals, entries, fasts: [] }, 1900, 2000, today).tdee, 1900);   // 不低於基礎代謝
   assert.equal(r.clamped, true);
 });
 

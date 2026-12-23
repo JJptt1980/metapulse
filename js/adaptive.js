@@ -5,7 +5,8 @@
  *   實際總消耗 ≈ 平均每天吃進 −（體重每天變化 × 7700）
  *   體重變化用這段期間每天體重的直線趨勢（最小平方法），不受起點、終點那天的水分影響
  *   App 另外會把運動 × 0.75 加回點數，所以要扣掉這段期間平均每天加回的運動，免得算兩次
- *   結果限制在公式消耗的 ±25% 內：漏記餐點會讓吃進量偏低、反推結果偏低 */
+ *   反推結果先限制在公式消耗的 ±25% 內，再跟公式各算一半（ADAPT.blend），而且不低於基礎代謝：
+ *   份量估不準、漏記、水分都會讓單看記錄的數字偏掉 */
 import { ADAPT, BUDGET } from './config.js';
 import { addDays } from './points.js';
 import { perDay, allActivity } from './ledger.js';
@@ -68,7 +69,8 @@ function slope(pts) {
 /**
  * 依記錄反推每日消耗（要跟公式的 tdee 比較，回傳給 budget 用的基礎消耗）
  * @param S 狀態；bmr、formulaTdee 來自公式；today 'YYYY-MM-DD'
- * @returns {{ready, foodDays, weighDays, span, need:[], intake, kgPerWeek, exercise, raw, tdee, clamped, formula}}
+ * @returns {{ready, foodDays, weighDays, span, need:[], intake, kgPerWeek, exercise, raw, fromLog, tdee, clamped, formula}}
+ *   fromLog＝只看記錄的結果（已限 ±25%）；tdee＝最後採用（跟公式各算一半，不低於基礎代謝）
  */
 export function adaptiveTdee(S, bmr, formulaTdee, today, now = Date.now(), cfg = ADAPT) {
   const from = addDays(today, -cfg.window), to = addDays(today, -1);
@@ -93,6 +95,7 @@ export function adaptiveTdee(S, bmr, formulaTdee, today, now = Date.now(), cfg =
   ex /= cfg.window;
   const raw = Math.round(intake - kgPerDay * BUDGET.kcalPerKgFat - ex);
   const lo = Math.round(formulaTdee * (1 - cfg.clamp)), hi = Math.round(formulaTdee * (1 + cfg.clamp));
-  const tdee = Math.min(hi, Math.max(lo, raw));
-  return { ...out, ready: true, intake: Math.round(intake), kgPerWeek: -kgPerDay * 7, exercise: Math.round(ex), raw, tdee, clamped: tdee !== raw };
+  const fromLog = Math.min(hi, Math.max(lo, raw));
+  const tdee = Math.max(Math.round(bmr) || 0, Math.round(fromLog * cfg.blend + formulaTdee * (1 - cfg.blend)));
+  return { ...out, ready: true, intake: Math.round(intake), kgPerWeek: -kgPerDay * 7, exercise: Math.round(ex), raw, fromLog, tdee, clamped: fromLog !== raw };
 }

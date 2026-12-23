@@ -99,10 +99,10 @@ function profileCard() {
     tdeeBox.append(h('label', '每天消耗用'),
       pills([['formula', '公式估算'], ['adaptive', '依我的記錄']], mode, v => { S.prefs.tdeeMode = v; save(); }, 'seg'),
       h('div.small.num.one', { style: { marginTop: '4px', color: a.ready ? '' : 'var(--mu)' } }, a.ready
-        ? '依記錄 ' + a.tdee.toLocaleString() + (a.clamped ? '（已限 ±25%）' : '') + '・公式 ' + a.formula.toLocaleString() + ' 大卡'
+        ? '公式 ' + a.formula.toLocaleString() + '・記錄 ' + a.fromLog.toLocaleString() + ' → 取中間 ' + a.tdee.toLocaleString()
         : (mode === 'adaptive' ? '先用公式・' : '') + '還要記：' + a.need.join('、')),
-      tip('依我的記錄＝用最近 28 天的資料反推：平均每天吃進 ' + (a.ready ? a.intake.toLocaleString() + ' 大卡' : '多少') + '，加上體重的變化（' + (a.ready ? '每週' + (a.kgPerWeek >= 0 ? '掉 ' : '增加 ') + Math.abs(a.kgPerWeek).toFixed(2) + ' kg' : '每週掉多少') + '，每公斤約 7700 大卡），算出你實際一天用掉多少' + (a.ready && a.exercise ? '；已扣掉加回點數的運動（每天約 ' + a.exercise + ' 大卡），免得算兩次' : '') + '。',
-        h('br'), '資料不夠時，選了「依我的記錄」也會先用公式，夠了才自動換。條件：最近 28 天裡至少 10 天有完整飲食記錄（當天熱量到基礎代謝的 30%，或整天斷食），至少 6 天量過體重，第一次和最後一次量體重隔 10 天以上。天數越多越準。漏記餐點會讓結果偏低，所以最多只跟公式差 ±25%。',
+      tip('依我的記錄＝用最近 28 天的資料反推：平均每天吃進 ' + (a.ready ? a.intake.toLocaleString() + ' 大卡' : '多少') + '，加上體重的變化（' + (a.ready ? '每週' + (a.kgPerWeek >= 0 ? '掉 ' : '增加 ') + Math.abs(a.kgPerWeek).toFixed(2) + ' kg' : '每週掉多少') + '，每公斤約 7700 大卡），算出你一天用掉多少' + (a.ready && a.exercise ? '；已扣掉加回點數的運動（每天約 ' + a.exercise + ' 大卡），免得算兩次' : '') + '。最後跟公式的數字各算一半：份量很難估得剛好，水分也會讓體重忽高忽低，只看記錄容易算得太低或太高。',
+        h('br'), '資料不夠時，選了「依我的記錄」也會先用公式，夠了才自動換。條件：最近 28 天裡至少 10 天有完整飲食記錄（當天熱量到基礎代謝的 30%，或整天斷食），至少 6 天量過體重，第一次和最後一次量體重隔 10 天以上。天數越多越準。記錄算出來的數字最多只跟公式差 ±25%，最後採用的不會低於基礎代謝。',
         h('br'), '剛開始用藥或減重的前幾週，體重會因為水分掉得比較快，反推的數字可能偏高；記得越久越準。這只是估算，飲食調整請和醫師討論。'));
   }
   const weeksIn = bind(numIn(P.targetWeeks, { inputmode: 'numeric', placeholder: '可留空' }), 'targetWeeks');
@@ -143,7 +143,7 @@ function profileCard() {
     const r2 = x => Math.round(x * 100) / 100;
     sum.append(kvTable([
       ['基礎代謝' + (b.bmrSource === 'estimate' ? '（估算）' : ''), b.bmr, 0, '大卡'],
-      ['每日總消耗' + (b.tdeeSource === 'adaptive' ? '（依記錄）' : ''), b.tdee, 0, '大卡'],
+      ['每日總消耗' + (b.tdeeSource === 'adaptive' ? '（公式＋記錄）' : ''), b.tdee, 0, '大卡'],
       ['每週目標減重', b.weeklyLossKg ? r2(b.weeklyLossKg) : '—', 2, b.weeklyLossKg ? 'kg' : '', b.weeklyLossKg ? '約體重的 ' + r2(b.weeklyLossPct) + '%，每週大約要少吃 ' + b.deficitKcal + ' 大卡' : '已達目標，不用少吃'],
       ['7 天點數額度', b.poolPoints, 1, '點', '平均每天 ' + b.dailyPoints + ' 點'],
       ['每日保底', b.floorPoints, 1, '點'],

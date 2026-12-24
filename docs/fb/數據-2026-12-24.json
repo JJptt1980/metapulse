@@ -1,0 +1,172 @@
+{
+ "查詢時間": "2026-12-24T08:31:15+08:00",
+ "貼文": "1466948699840024_122117773527554073",
+ "facebook": {
+  "查詢時間": "2026-12-24T08:30+08:00",
+  "followers_count": 5,
+  "fan_count": 5,
+  "post_created_time": "2026-12-23T00:00:11+0000",
+  "shares": null,
+  "shares說明": "API 沒有回傳 shares 欄位，總帳慣例記 0",
+  "按讚": "沒查到",
+  "留言": "沒查到",
+  "觸及": "沒查到",
+  "對照_累計分享": {
+   "122108035953554073 (11-27 瘦身循環)": 1,
+   "122106722403554073 (11-26 介紹頁改版)": "沒有 shares 欄位，記 0"
+  }
+ },
+ "github": {
+  "說明": "瀏覽數不含 github.io 介紹頁",
+  "views": {
+   "count": 0,
+   "uniques": 0,
+   "views": [
+    {
+     "timestamp": "2026-12-09T00:00:00Z",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "timestamp": "2026-12-10T00:00:00Z",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "timestamp": "2026-12-11T00:00:00Z",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "timestamp": "2026-12-12T00:00:00Z",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "timestamp": "2026-12-13T00:00:00Z",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "timestamp": "2026-12-14T00:00:00Z",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "timestamp": "2026-12-15T00:00:00Z",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "timestamp": "2026-12-16T00:00:00Z",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "timestamp": "2026-12-17T00:00:00Z",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "timestamp": "2026-12-18T00:00:00Z",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "timestamp": "2026-12-19T00:00:00Z",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "timestamp": "2026-12-20T00:00:00Z",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "timestamp": "2026-12-21T00:00:00Z",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "timestamp": "2026-12-22T00:00:00Z",
+     "count": 0,
+     "uniques": 0
+    }
+   ]
+  },
+  "referrers": [],
+  "paths": [],
+  "releases": [
+   {
+    "tag": "apk-1.6.9-beta1",
+    "prerelease": true,
+    "published_at": "2026-12-22T14:24:59Z",
+    "assets": {
+     "MetaPulse.apk": 1
+    }
+   },
+   {
+    "tag": "apk-1.6.8-beta1",
+    "prerelease": true,
+    "published_at": "2026-12-07T11:08:18Z",
+    "assets": {
+     "MetaPulse.apk": 1
+    }
+   },
+   {
+    "tag": "apk-1.4.1",
+    "prerelease": false,
+    "published_at": "2026-11-20T09:00:46Z",
+    "assets": {
+     "fb.png": 2,
+     "MetaPulse.apk": 52
+    }
+   },
+   {
+    "tag": "apk-1.4.1-beta1",
+    "prerelease": true,
+    "published_at": "2026-11-20T05:06:50Z",
+    "assets": {
+     "MetaPulse.apk": 1
+    }
+   },
+   {
+    "tag": "apk-1.3.0-beta1",
+    "prerelease": true,
+    "published_at": "2026-11-20T04:30:15Z",
+    "assets": {
+     "MetaPulse.apk": 1
+    }
+   },
+   {
+    "tag": "apk-1.2.0-beta1",
+    "prerelease": true,
+    "published_at": "2026-11-20T04:03:32Z",
+    "assets": {
+     "MetaPulse.apk": 1
+    }
+   },
+   {
+    "tag": "apk-1.1.0",
+    "prerelease": false,
+    "published_at": "2026-11-19T09:03:31Z",
+    "assets": {
+     "fb.png": 2,
+     "MetaPulse-1.1.0.apk": 0,
+     "MetaPulse.apk": 5
+    }
+   },
+   {
+    "tag": "apk-1.0.0",
+    "prerelease": false,
+    "published_at": "2026-11-18T05:37:36Z",
+    "assets": {
+     "fb-radar.png": 6,
+     "fb.png": 3,
+     "MetaPulse-1.0.0.apk": 3,
+     "MetaPulse.apk": 19
+    }
+   }
+  ]
+ }
+}

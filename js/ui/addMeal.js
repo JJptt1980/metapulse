@@ -1,12 +1,12 @@
 /* 新增／編輯一餐：拍照、文字、常用食物、完全手動，共用同一個草稿清單 */
 import { S, L, commit, commitLocal, uid } from '../state.js';
-import { h, pic, icon, toast, tip, openSheet, closeSheet, toLocalInput, fmtPts } from './common.js';
+import { h, pic, icon, toast, tip, openSheet, closeSheet, toLocalInput, fmtPts, tapOrHold } from './common.js';
 import { itemCard, blankItem } from './mealEditor.js';
-import { foodPicker, itemFromFood, markUsed } from './library.js';
-import { itemTotals } from '../units.js';
+import { foodPicker, itemFromFood, markUsed, rememberFood } from './library.js';
+import { itemTotals, mergeItems } from '../units.js';
 import { analyzeMeal, shrinkImage } from '../gemini.js';
 import { requestAdvice } from './advice.js';
-import { frequentMeals, pastMeals } from '../foods.js';
+import { frequentMeals, pastMeals, findByName } from '../foods.js';
 const LOCAL = new Set(['library', 'past']);   // 不用 AI、不用網路的分頁
 import { closeFastsForMeal, reopenFastsForMeal, pullFastEndForMeal, eatPending } from '../fasting.js';
 import { gears } from './fx.js';
@@ -132,7 +132,7 @@ export function openAddMeal(o = {}) {
         return;
       }
       inputArea.textContent = '';
-      photoUI = null;
+      photoUI = null; redrawList = () => {};
       if (mode === 'photo') {
         const cam = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true });
         const pick = h('input', { type: 'file', accept: 'image/*', hidden: true });
@@ -190,8 +190,9 @@ export function openAddMeal(o = {}) {
       } else if (mode === 'past') {
         inputArea.append(pastPicker());
       } else {
-        const p = foodPicker(f => { items.push(itemFromFood(f)); drawItems(); toast('已加入「' + f.name + '」'); }, { limit: 12, onPack: it => { items.push(it); drawItems(); toast('已加入「' + it.name + '」，可以改克數'); } });
-        p.style.marginTop = '12px';
+        const p = foodPicker(f => { items.push(itemFromFood(f)); drawItems(); toast('已加入「' + f.name + '」'); }, { limit: 12, picks, onPack: it => { items.push(it); drawItems(); toast('已加入「' + it.name + '」，可以改克數'); } });
+        p.style.marginTop = '12px'; redrawList = p.redraw;
+        p.insertBefore(h('div.mu.tiny.one', { style: { marginTop: '6px' } }, '長按可以勾選多項，一次加入或合併成一份'), p.children[1]);
         if (freqRow) { freqRow.style.margin = '12px 0 0'; inputArea.append(freqRow); }
         inputArea.append(p);
       }
@@ -210,7 +211,57 @@ export function openAddMeal(o = {}) {
           openEditor: it.source === 'manual' && !it.name,
         }));
       });
+      if (items.length > 1) itemsBox.append(mergeBox());
       updateTotal();
+    }
+
+    // 合併成一份：攪在一起吃的幾樣變成一項，取名後存進「常用」，下次點一下就好
+    function mergeBox() {
+      const box = h('div', { style: { marginTop: '8px' } });
+      box.append(h('button.ghost.full', { type: 'button', style: { minHeight: '44px' }, onclick: () => {
+        box.textContent = '';
+        box.append(mergeForm(items, m => { items.splice(0, items.length, m); drawItems(); }, () => drawItems()));
+      } }, '把這 ' + items.length + ' 樣合併成一份'));
+      return box;
+    }
+    function mergeForm(list, done, cancel) {
+      const name = h('input', { type: 'text', value: mergeItems(list).name, 'aria-label': '合併後的名稱', autocomplete: 'off' });
+      const go = h('button.pri', { type: 'button' }, '合併並存到常用');
+      name.oninput = () => { go.dataset.same = ''; go.textContent = '合併並存到常用'; };
+      go.onclick = () => {
+        const m = mergeItems(list); m.name = name.value.trim() || m.name;
+        if (findByName(S.foodLibrary, m.name) && !go.dataset.same) { go.dataset.same = 1; go.textContent = '同名，再按更新'; return; }
+        m.foodId = rememberFood(m).id;
+        done(m); toast('已合併，下次在「常用」點「' + m.name + '」就好');
+      };
+      setTimeout(() => { if (name.isConnected) { name.focus(); name.select(); } }, 50);
+      return h('div', h('div.small.one', { style: { fontWeight: 600, marginBottom: '6px' } }, '取個名字，下次點一下就好'), name,
+        h('div.grid2', { style: { marginTop: '8px' } }, h('button.ghost', { type: 'button', onclick: cancel }, '取消'), go));
+    }
+
+    // 長按勾選多項（「過去」「常用」共用，換分頁、換關鍵字時勾選都留著）
+    const picked = new Map();   // key → 那一列的品項
+    let picking = false;
+    const pickFoot = h('div.foot', { hidden: true });
+    const picks = {
+      on: () => picking,
+      box: k => picking ? h('input', { type: 'checkbox', checked: picked.has(k), tabIndex: -1, style: { pointerEvents: 'none', flex: '0 0 auto' } }) : '',
+      toggle: (k, its) => { picking = true; if (picked.has(k)) picked.delete(k); else picked.set(k, its); if (!picked.size) picking = false; drawPicks(); },
+    };
+    let redrawList = () => {};
+    function endPicks() { picked.clear(); picking = false; drawPicks(); }
+    function drawPicks() {
+      redrawList();
+      pickFoot.textContent = ''; pickFoot.hidden = !picking;
+      updateTotal();
+      if (!picking) return;
+      const list = [...picked.values()].flat();
+      const merge = h('button.pri', { type: 'button', disabled: list.length < 2 }, '合併成一份');
+      merge.onclick = () => { pickFoot.textContent = ''; pickFoot.append(mergeForm(list, m => { items.push(m); drawItems(); endPicks(); }, drawPicks)); };
+      pickFoot.append(
+        h('div.row.between', { style: { marginBottom: '6px' } }, h('span.small.one', '已勾 ' + picked.size + ' 項・' + fmtPts(list.reduce((a, it) => a + itemTotals(it).points, 0)) + ' 點'),
+          h('button.link.small', { type: 'button', onclick: endPicks }, '取消勾選')),
+        h('div.grid2', h('button.ghost', { type: 'button', onclick: () => { items.push(...list); drawItems(); endPicks(); toast('已放進這一餐，按「加入這一餐」就記好了'); } }, '加進這一餐'), merge));
     }
 
     async function reanalyze(i, text, btn) {
@@ -237,7 +288,7 @@ export function openAddMeal(o = {}) {
       const pts = ts.reduce((a, t) => a + t.points, 0), 大卡 = ts.reduce((a, t) => a + t.kcal, 0), pro = ts.reduce((a, t) => a + t.protein, 0);
       if (choice.parentNode) { choice.remove(); saveBtn.hidden = false; }   // 內容變了：收起「現在吃／先存」選項
       saveBtn.disabled = !items.length;
-      saveBtn.parentNode && (saveBtn.parentNode.hidden = !items.length && !editing);   // 還沒選東西：不放按不了的假按鈕
+      saveBtn.parentNode && (saveBtn.parentNode.hidden = picking || (!items.length && !editing));   // 還沒選東西：不放按不了的假按鈕
       saveBtn.textContent = items.length ? (editing ? '儲存變更' : '加入這一餐') + '（' + fmtPts(pts) + ' 點）' : (L.geminiKey ? '先拍照、描述或選擇食物' : '先從「常用」選，或自己輸入一項');
       totalTxt.textContent = items.length ? '本餐點數 ' + fmtPts(pts) + ' 點 · ' + Math.round(大卡) + ' 大卡 · 蛋白質 ' + r1(pro) + ' g' : '';
     }
@@ -343,18 +394,18 @@ export function openAddMeal(o = {}) {
         if (!hits.length) { list.append(h('div.empty', q.value ? '找不到「' + q.value + '」' : '還沒有記過的餐。')); return; }
         for (const f of hits.slice(0, LIMIT)) {
           const d = new Date(f.last);
-          list.append(h('div.it', { onclick: () => {
-            for (const m of f.items) items.push({ name: m.name, per: { ...m.per }, servingGrams: m.servingGrams, fistsPerServing: m.fistsPerServing,
-              unit: m.unit, qty: m.qty, slider: m.slider, source: m.source, foodId: m.foodId });
-            drawItems(); toast('已放進這一餐，按「加入這一餐」就記好了');
-          } },
+          const copy = () => f.items.map(m => ({ name: m.name, per: { ...m.per }, servingGrams: m.servingGrams, fistsPerServing: m.fistsPerServing,
+            unit: m.unit, qty: m.qty, slider: m.slider, source: m.source, foodId: m.foodId }));
+          const toggle = () => picks.toggle('p|' + f.key, copy());
+          list.append(tapOrHold(h('div.it', picks.box('p|' + f.key),
             h('div.grow', h('div.one', f.label), h('div.mu.tiny.one', (d.getMonth() + 1) + '/' + d.getDate() + (f.count > 1 ? '・吃過 ' + f.count + ' 次' : ''))),
-            h('span.pts.num', fmtPts(f.points) + ' 點')));
+            h('span.pts.num', fmtPts(f.points) + ' 點')),
+          () => { if (picking) { toggle(); return; } items.push(...copy()); drawItems(); toast('已放進這一餐，按「加入這一餐」就記好了'); }, toggle));
         }
         if (hits.length > LIMIT) list.append(h('div.mu.tiny', { style: { textAlign: 'center', padding: '8px 0' } }, '還有 ' + (hits.length - LIMIT) + ' 筆，輸入關鍵字縮小範圍'));
       };
-      q.oninput = draw;
-      box.append(q, list);
+      q.oninput = draw; redrawList = draw;
+      box.append(q, h('div.mu.tiny.one', { style: { marginTop: '6px' } }, '長按可以勾選多項，一次加入或合併成一份'), list);
       draw();
       return box;
     }
@@ -362,7 +413,7 @@ export function openAddMeal(o = {}) {
     drawTabs();
     sh.append(whenRow, tabs, inputArea, status, itemsBox,
       h('button.ghost.full', { type: 'button', style: { minHeight: '48px', marginTop: '12px' }, onclick: () => { items.push(blankItem()); drawItems(); } }, icon('plus'), ' 自己輸入一項'),
-      h('div.foot', saveBtn, totalTxt));
+      h('div.foot', saveBtn, totalTxt), pickFoot);
     if (editing) {
       const del = h('button.danger.full', { type: 'button' }, icon('trash'), ' 刪除這一餐');
       del.onclick = () => {

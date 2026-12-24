@@ -62,4 +62,19 @@ export function itemTotals(item) {
   return { servings, ...n, points: pointsOf(n), finalQty: qtyIn(item.unit, servings, item) };
 }
 
+/**
+ * 把幾樣食物合併成「一份」（例如攪拌在一起吃的）：營養素照各自吃的份量相加
+ * 每一樣都知道克數時，才寫得出一份幾克
+ */
+export function mergeItems(items) {
+  const ts = items.map(itemTotals), sum = k => ts.reduce((a, t) => a + (+t[k] || 0), 0);
+  const names = [...new Set(items.map(it => (it.name || '').trim()).filter(Boolean))];
+  return {
+    name: names.join('＋') || '未命名',
+    per: { kcal: sum('kcal'), protein: sum('protein'), carb: sum('carb'), fat: sum('fat'), fiber: sum('fiber') },
+    servingGrams: items.every(it => +it.servingGrams > 0) ? Math.round(items.reduce((a, it, i) => a + it.servingGrams * ts[i].servings, 0)) : 0,
+    fistsPerServing: null, unit: 'serving', qty: 1, slider: 1, source: 'library', foodId: '',
+  };
+}
+
 export { roundTo };

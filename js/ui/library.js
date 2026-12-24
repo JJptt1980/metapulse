@@ -1,6 +1,6 @@
 /* 常用食物庫：記住、搜尋清單、管理 */
 import { S, commit, uid } from '../state.js';
-import { h, icon, toast, openSheet, closeSheet } from './common.js';
+import { h, icon, toast, openSheet, closeSheet, tapOrHold } from './common.js';
 import { searchFoods, findByName } from '../foods.js';
 import { pointsOf, scale } from '../points.js';
 import { describe } from '../units.js';
@@ -40,8 +40,8 @@ export function markUsed(item) {
 
 const perLine = f => describe(f) + ' · ' + Math.round(f.per.kcal) + ' 大卡 · ' + pointsOf(scale(f.per, 1)) + ' 點／份';
 
-/** 搜尋框 + 即時篩選清單；選了就呼叫 onPick(food) */
-export function foodPicker(onPick, { limit = 30, manage = false, onPack = null } = {}) {
+/** 搜尋框 + 即時篩選清單；選了就呼叫 onPick(food)。picks＝長按勾選多項（記一餐用） */
+export function foodPicker(onPick, { limit = 30, manage = false, onPack = null, picks = null } = {}) {
   const box = h('div');
   const q = h('input', { type: 'search', placeholder: onPack ? '搜尋食物（例如：白飯、雞蛋）…' : '搜尋常用食物…', autocomplete: 'off', 'aria-label': '搜尋常用食物' });
   const list = h('div.list', { style: { marginTop: '6px' } });
@@ -53,9 +53,12 @@ export function foodPicker(onPick, { limit = 30, manage = false, onPack = null }
     if (!S.foodLibrary.length) { list.append(h('div.empty', onPack ? '還沒有自己的常用食物。可以搜尋下面的內建食物庫，或按「自己輸入一項」，記一餐時按「記住這個食物」就會出現在這裡。' : '還沒有常用食物。記一餐時點開「檢視與微調營養素」，按「記住這個食物」，下次就能直接從這裡加入。')); return; }
     if (!hits.length) { list.append(h('div.empty', '常用裡找不到「' + q.value + '」')); return; }
     for (const f of hits.slice(0, limit)) {
-      const it = h('div.it', { onclick: () => onPick(f) },
+      const it = h('div.it', picks ? picks.box('f|' + f.id) : '',
         h('div.grow', h('div', f.name), h('div.mu.tiny', perLine(f))),
-        manage ? icon('edit') : h('span.pts', { style: { color: 'var(--ac-tx)' } }, icon('plus')));
+        manage ? icon('edit') : picks && picks.on() ? '' : h('span.pts', { style: { color: 'var(--ac-tx)' } }, icon('plus')));
+      const toggle = () => picks.toggle('f|' + f.id, [itemFromFood(f)]);
+      if (picks) tapOrHold(it, () => (picks.on() ? toggle() : onPick(f)), toggle);
+      else it.onclick = () => onPick(f);
       list.append(it);
     }
     if (hits.length > limit) list.append(h('div.mu.tiny', { style: { textAlign: 'center', padding: '8px 0' } }, '還有 ' + (hits.length - limit) + ' 項，請輸入關鍵字縮小範圍'));

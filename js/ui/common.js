@@ -3,6 +3,30 @@ import { L, commitLocal } from '../state.js';
 
 export const $ = id => document.getElementById(id);
 
+/** 清單的一列：點一下 onTap、長按 0.45 秒 onLong（手指有滑動就不算；長按放開時不會再當成點一下） */
+let pressed = false;
+export function tapOrHold(el, onTap, onLong) {
+  let t = null, x = 0, y = 0;
+  const stop = () => { clearTimeout(t); t = null; };
+  el.style.userSelect = 'none'; el.style.webkitUserSelect = 'none'; el.style.webkitTouchCallout = 'none';
+  el.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    stop(); x = e.clientX; y = e.clientY;
+    t = setTimeout(() => {
+      t = null; pressed = true;
+      const up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); setTimeout(() => { pressed = false; }, 60); };
+      addEventListener('pointerup', up); addEventListener('pointercancel', up);
+      try { navigator.vibrate && navigator.vibrate(15); } catch (err) { /* 忽略 */ }
+      onLong();
+    }, 450);
+  });
+  el.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); });
+  for (const k of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(k, stop);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('click', () => { if (!pressed) onTap(); });
+  return el;
+}
+
 /** h('div.card', {onclick}, child, 'text', ...) */
 export function h(tag, props, ...kids) {
   const [t, ...cls] = tag.split('.');

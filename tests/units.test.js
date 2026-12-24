@@ -41,3 +41,15 @@ test('食物庫搜尋排序', () => {
   assert.deepEqual(searchFoods(lib, '牛肉', now).map(f => f.name), ['牛肉麵', '紅燒牛肉']);
   assert.equal(findByName(lib, ' 滷 蛋 ').name, '滷蛋');
 });
+
+test('合併成一份：照各自吃的份量相加，克數也相加', async () => {
+  const { mergeItems, itemTotals: tot } = await import('../js/units.js');
+  const it = (name, per, o = {}) => ({ name, per: { kcal: 0, protein: 0, carb: 0, fat: 0, fiber: 0, ...per }, unit: 'serving', qty: 1, slider: 1, servingGrams: 100, ...o });
+  const list = [it('優格', { kcal: 60, protein: 10 }, { unit: 'g', qty: 200 }), it('燕麥', { kcal: 380, carb: 66, fiber: 10 }, { qty: 0.5 }), it('奇亞籽', { kcal: 70, fat: 4 }, { servingGrams: 15, slider: 2 })];
+  const m = mergeItems(list), t = tot(m);
+  assert.equal(m.name, '優格＋燕麥＋奇亞籽');
+  assert.equal(m.servingGrams, 280);
+  assert.deepEqual([t.kcal, t.protein, t.carb, t.fat, t.fiber], [450, 20, 33, 8, 5]);
+  assert.equal(tot({ ...m, qty: 0.5 }).kcal, 225);
+  assert.equal(mergeItems([...list, it('蜂蜜', {}, { servingGrams: 0 })]).servingGrams, 0, '有一樣不知道克數就不寫');
+});

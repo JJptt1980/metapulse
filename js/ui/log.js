@@ -1,6 +1,6 @@
 /* 記錄分頁：體重計／血壓計／注射三張儀器卡（輸入與顯示一致）＋記錄列表 */
 import { S, L, commit, commitLocal, uid } from '../state.js';
-import { h, icon, toast, fold, pills, openSheet, closeSheet, val, tip, startClosed } from './common.js';
+import { h, icon, toast, fold, pills, openSheet, closeSheet, val, tip, startClosed, stone, stoneWidth } from './common.js';
 import { localDate, addDays } from '../points.js';
 import { leanSummary } from '../longterm.js';
 import { leanStatus, leanCard } from './fasting.js';
@@ -129,11 +129,33 @@ function scaleCard(es) {
   return deviceCard('dev-scale', '體重計', summary, addBtn('wt', '記錄'), body);
 }
 
+/** 血壓卡：不收合，最新一筆直接看得到；「列表」打開全部血壓（使用者 12-28） */
+const isBp = e => e.sys > 0 && e.dia > 0 || e.pul > 0;
+const bpText = e => [e.sys > 0 ? e.sys + '/' + e.dia : '', e.pul > 0 ? '脈搏 ' + e.pul : ''].filter(Boolean).join('・');
+function bpRow(e) {
+  return h('div.it', { style: { flexWrap: 'wrap', rowGap: '0' }, onclick: () => openEntry({ entry: e }) },
+    h('span.mu.small.num', { style: { flex: '1 0 auto', whiteSpace: 'nowrap' } }, when(e)), h('b.num', { style: { whiteSpace: 'nowrap' } }, bpText(e)));
+}
+function openBpList(bs) {
+  openSheet(sh => {
+    sh.append(h('div.sheet-h', h('b', '全部血壓（' + bs.length + ' 筆）'), h('button.link', { type: 'button', onclick: () => closeSheet() }, '關閉')),
+      h('div.mu.small.one', '新的在上面・點一筆可以修改'), h('div.list', { style: { marginTop: '6px' } }, ...bs.map(bpRow)));
+  });
+}
 function bpCard(es) {
-  const x = lastOf(es, y => y.sys > 0 && y.dia > 0) || lastOf(es, y => y.pul > 0);
+  const bs = es.filter(isBp).reverse(), x = bs.find(e => e.sys > 0 && e.dia > 0) || bs[0];   // 最新一筆只有脈搏時，還是顯示最近的血壓
   if (!x) return deviceCard('dev-bp', '血壓計', '還沒記過', addBtn('bp', '記第一筆'));
-  const summary = (x.sys > 0 ? x.sys + '/' + x.dia + ' mmHg' : '') + (x.pul > 0 ? '・脈搏 ' + x.pul : '') + '・' + when(x);
-  return deviceCard('dev-bp', '血壓計', summary, addBtn('bp', '記錄'));
+  // 陶瓷數字：血壓和脈搏排同一行，太寬就一起縮，縮到底才換行（mmHg、「脈搏」和間隔約 106px）
+  const n = stoneWidth(x.sys > 0 ? x.sys + '/' + x.dia : '') + 0.65 * stoneWidth(x.pul || '');
+  const big = (t, k) => stone(t, { max: 52 * k, min: 30 * k, n: n / k, rest: 106 });
+  const list = h('button.link', { type: 'button', style: { whiteSpace: 'nowrap', flexShrink: 0, minHeight: '44px', padding: '0 14px', border: '1.5px solid var(--ln)', borderRadius: '22px' }, onclick: () => openBpList(bs) }, '列表');
+  return h('div.card',
+    h('div.row', { style: { gap: '8px' } }, h('h2.grow', { style: { margin: 0 } }, '血壓計'), list, addBtn('bp', '記錄')),
+    h('div.num.well', { style: { cursor: 'pointer', marginTop: '4px' }, onclick: () => openEntry({ entry: x }) },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: '14px' } },
+        x.sys > 0 ? h('span', { style: { whiteSpace: 'nowrap' } }, h('b', { style: { fontSize: '26px' } }, big(x.sys + '/' + x.dia, 1)), h('span.mu.small', ' mmHg')) : null,
+        x.pul > 0 ? h('span', { style: { whiteSpace: 'nowrap' } }, h('span.mu.small', '脈搏 '), h('b', { style: { fontSize: '20px' } }, big(x.pul, .65))) : null),
+      h('div.mu.small', '最新・' + when(x))));
 }
 
 /** 注射卡：平常收成一行，注射日前一天、當天或逾期時自動展開一次並以強調色提醒 */

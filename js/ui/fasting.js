@@ -1,6 +1,6 @@
 /* 今日頁：斷食卡片（只照使用者按的「開始斷食」「結束斷食」計時）、斷食記錄的修改與補記、長期指數提示 */
 import { S, L, commit, commitLocal, plan, uid } from '../state.js';
-import { h, pic, fold, pills, toast, tip, info3, timePick, openSheet, closeSheet } from './common.js';
+import { h, pic, fold, pills, toast, tip, info3, timePick, openSheet, closeSheet, stone } from './common.js';
 import { FASTING } from '../config.js';
 import { OMAD_DONE } from '../messages.js';
 import { fuelText, eatingText, soupText } from '../lines.js';
@@ -108,7 +108,7 @@ function fastRing(hours, totalH, shift, stIndex, center) {
   // 目前位置
   const [cx, cy] = pt(R, deg(done));
   el('circle', { cx, cy, r: 9, fill: 'var(--card)', stroke: cols[stIndex], 'stroke-width': 4 });
-  const wrap = h('div', { style: { position: 'relative', width: '148px', flex: '0 0 148px' } });
+  const wrap = h('div.fring', { style: { position: 'relative', width: '148px', flex: '0 0 148px' } });
   svg.style.width = '100%'; svg.style.height = 'auto'; svg.style.display = 'block';
   wrap.append(svg, h('div', { style: { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', lineHeight: 1.15 } }, ...center));
   return wrap;
@@ -179,7 +179,7 @@ export function fastingCard() {
   // 圓環放左邊、時間和身體狀態放右邊，用滿整個寬度（v0.9.72）
   const ringEl = fastRing(f.hours, totalH, shift, st.index, [
     h('span.tiny', { style: { fontWeight: 600, color: over ? 'var(--warn)' : 'var(--mu)' } }, over ? '已超過' : '還剩'),
-    h('b.num', { style: { fontSize: '30px', color: over ? 'var(--warn)' : 'var(--tx)' } }, clock(e.left)),
+    h('b.num', { style: { fontSize: '30px', color: over ? 'var(--warn)' : 'var(--tx)' } }, stone(clock(e.left), { max: 35 })),
     h('b.num', { style: { fontSize: '15px', color: 'var(--ac-tx)', marginTop: '1px' } }, pct + '%')]);
   card.append(h('div.row', { style: { gap: '14px', marginTop: '4px', alignItems: 'center' } }, ringEl,
     h('div.grow', { style: { lineHeight: 1.35 } },

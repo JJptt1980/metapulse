@@ -237,7 +237,7 @@ function aiCard() {
 function prefsCard() {
   const sumEl = sumLine();
   const TN = { auto: '跟隨系統', light: '淺色', dark: '深色' };
-  const PN = { warm: '暖色系', cool: '冷色系', cyber: '賽博朋克' };
+  const PN = { warm: '暖色系', cool: '冷色系', relief: '陶瓷浮雕', cyber: '賽博朋克' };
   const drawSumP = () => { sumEl.textContent = PN[L.palette || 'warm'] + '・' + (L.palette === 'cyber' ? '深色' : TN[L.theme === 'auto' && !L.themeChosen ? 'light' : (L.theme || 'light')]) + '・字體' + ({ 0.9: '小', 1: '預設', 1.15: '大', 1.3: '特大' }[+L.fontScale || 1] || '預設') + '・' + (L.keepThumbs ? '存小照片' : '不存照片'); };
   const card = h('div');
   const theme = h('select', h('option', { value: 'auto' }, '跟隨系統'), h('option', { value: 'light' }, '淺色'), h('option', { value: 'dark' }, '深色'));
@@ -245,7 +245,7 @@ function prefsCard() {
   const pal = h('select', ...Object.entries(PN).map(([v, t]) => h('option', { value: v }, t)));
   pal.value = L.palette || 'warm';
   const syncTheme = () => { theme.disabled = pal.value === 'cyber'; };   // 賽博朋克固定深色
-  pal.onchange = () => { L.palette = pal.value; commitLocal(); applyTheme(); syncTheme(); drawSumP(); };
+  pal.onchange = () => { L.palette = pal.value; applyTheme(); commitLocal(); syncTheme(); drawSumP(); };
   syncTheme();
   const FS = [['0.9', '小'], ['1', '預設'], ['1.15', '大'], ['1.3', '特大']];
   const fs = pills(FS, String(+L.fontScale || 1), v => { L.fontScale = +v; commitLocal(); document.documentElement.style.zoom = +v === 1 ? '' : v; drawSumP(); });

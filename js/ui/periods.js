@@ -40,7 +40,7 @@ function periodBody() {
       h('div.row', { style: { gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
         dateIn, h('span.small.mu', '來'), daysIn, h('span.small.mu', '天'), add),
       rows.length ? h('div', { style: { marginTop: '8px' } }, h('div.small.mu', '最近幾次'), ...rows) : h('div.small.mu', { style: { marginTop: '8px' } }, '還沒記過；來的那天按「記這天開始」。'),
-      next.length ? h('div', { style: { marginTop: '8px' } }, h('div.small.mu.one', '估算下 3 次（每 ' + st.cycle + ' 天、' + st.days + ' 天）'), ...table) : null,
+      next.length ? h('div', { style: { marginTop: '8px' } }, h('div.small.mu.one', '估算下 3 次（每 ' + st.cycle + ' 天、' + st.days + ' 天）'), ...table) : '',
       tip('估算＝用你記的最近幾次算平均週期；記不到 2 次先用 28 天、每次 5 天。隔超過 45 天的那次（可能漏記）不算進平均。週期不規律時會差很多，只是參考，不是醫療判斷。',
         h('br'), '圖表頁體重圖的背景：粉紅＝經期，淡粉紅＝經前一週和預估。經前體重常因水分多 0.5～2 kg，看趨勢線就好。'),
     );

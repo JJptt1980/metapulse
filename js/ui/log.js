@@ -1,6 +1,6 @@
 /* 記錄分頁：體重計／血壓計／注射三張儀器卡（輸入與顯示一致）＋記錄列表 */
 import { S, L, commit, commitLocal, uid } from '../state.js';
-import { h, icon, toast, fold, pills, openSheet, closeSheet, val, tip, startClosed } from './common.js';
+import { h, icon, toast, fold, pills, openSheet, closeSheet, val, tip, startClosed, stone, stoneWidth } from './common.js';
 import { localDate, addDays } from '../points.js';
 import { leanSummary } from '../longterm.js';
 import { leanStatus, leanCard } from './fasting.js';
@@ -145,13 +145,16 @@ function openBpList(bs) {
 function bpCard(es) {
   const bs = es.filter(isBp).reverse(), x = bs.find(e => e.sys > 0 && e.dia > 0) || bs[0];   // 最新一筆只有脈搏時，還是顯示最近的血壓
   if (!x) return deviceCard('dev-bp', '血壓計', '還沒記過', addBtn('bp', '記第一筆'));
+  // 陶瓷數字：血壓和脈搏排同一行，太寬就一起縮，縮到底才換行（mmHg、「脈搏」和間隔約 106px）
+  const n = stoneWidth(x.sys > 0 ? x.sys + '/' + x.dia : '') + 0.65 * stoneWidth(x.pul || '');
+  const big = (t, k) => stone(t, { max: 52 * k, min: 30 * k, n: n / k, rest: 106 });
   const list = h('button.link', { type: 'button', style: { whiteSpace: 'nowrap', flexShrink: 0, minHeight: '44px', padding: '0 14px', border: '1.5px solid var(--ln)', borderRadius: '22px' }, onclick: () => openBpList(bs) }, '列表');
   return h('div.card',
     h('div.row', { style: { gap: '8px' } }, h('h2.grow', { style: { margin: 0 } }, '血壓計'), list, addBtn('bp', '記錄')),
-    h('div.num', { style: { cursor: 'pointer', marginTop: '4px' }, onclick: () => openEntry({ entry: x }) },
+    h('div.num.well', { style: { cursor: 'pointer', marginTop: '4px' }, onclick: () => openEntry({ entry: x }) },
       h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: '14px' } },
-        x.sys > 0 ? h('span', { style: { whiteSpace: 'nowrap' } }, h('b', { style: { fontSize: '26px' } }, x.sys + '/' + x.dia), h('span.mu.small', ' mmHg')) : null,
-        x.pul > 0 ? h('span', { style: { whiteSpace: 'nowrap' } }, h('span.mu.small', '脈搏 '), h('b', { style: { fontSize: '20px' } }, x.pul)) : null),
+        x.sys > 0 ? h('span', { style: { whiteSpace: 'nowrap' } }, h('b', { style: { fontSize: '26px' } }, big(x.sys + '/' + x.dia, 1)), h('span.mu.small', ' mmHg')) : null,
+        x.pul > 0 ? h('span', { style: { whiteSpace: 'nowrap' } }, h('span.mu.small', '脈搏 '), h('b', { style: { fontSize: '20px' } }, big(x.pul, .65))) : null),
       h('div.mu.small', '最新・' + when(x))));
 }
 

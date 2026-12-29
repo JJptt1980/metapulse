@@ -3,7 +3,7 @@
 import { S, L, plan, commitLocal } from '../state.js';
 import { backupReminder } from '../sync.js';
 import { connect, linked } from '../drive.js';
-import { h, icon, hm, fmtPts, fold, startClosed, tip } from './common.js';
+import { h, icon, hm, fmtPts, fold, startClosed, tip, stone } from './common.js';
 import { localDate } from '../points.js';
 import { ledger, allActivity } from '../ledger.js';
 import { exerciseCard, openExercise } from './exercise.js';
@@ -134,7 +134,7 @@ export function renderToday(root) {
       top.append(h('div.hero',
         h('div',
           h('div.tiny.one', { style: { color: over ? 'var(--ac-tx)' : 'var(--mu)', fontWeight: over ? 650 : 400 } }, over ? '今天已吃・超出預算 ' + fmtPts(-td.left) + ' 點' : '今天已吃・還剩 ' + fmtPts(td.left) + ' 點'),
-          h('div.one', { style: { whiteSpace: 'nowrap' } }, h('b.num.big', fmtPts(td.eaten)), h('span.mu.small.num', ' / ' + fmtPts(td.budget) + ' 點')),
+          h('div.one', { style: { whiteSpace: 'nowrap' } }, h('b.num.big', stone(fmtPts(td.eaten), { max: 88, rest: 72 })), h('span.mu.small.num', ' / ' + fmtPts(td.budget) + ' 點')),
           h('div.bar', h('i', { style: { width: Math.min(100, td.budget > 0 ? td.eaten / td.budget * 100 : 0) + '%' } })),
           h('div.small.num.one', { style: { marginTop: '6px' } }, pGap > 0 ? '蛋白質還差 ' + pGap + ' g' : '蛋白質已達標 ✓', h('span.mu.tiny', '（目標 ' + Math.round(b.proteinTarget) + ' g）')),
           h('div.bar', h('i', { style: { width: (b.proteinTarget > 0 ? Math.min(100, td.protein / b.proteinTarget * 100) : 0) + '%' } }))),

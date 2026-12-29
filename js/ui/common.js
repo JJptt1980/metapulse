@@ -238,3 +238,16 @@ export function toLocalInput(d) {
 
 /** 數字輸入：空白回傳 0 */
 export const val = el => { const v = parseFloat(el.value); return Number.isFinite(v) ? v : 0; };
+
+/** 大數字：色系選「陶瓷浮雕」時用陶瓷數字圖，其他色系照原本的字。
+ *  o.max 最大高度；o.n 整行共幾個字高寬、o.rest 旁邊文字的寬度，格子太窄時照這兩個縮小，但不小於 o.min */
+export const stoneOn = () => document.documentElement.getAttribute('data-pal') === 'relief';
+export const stoneWidth = t => [...String(t)].reduce((s, c) => s + (/\d/.test(c) ? 0.645 : 0.2), 0);
+export function stone(t, o) {
+  t = String(t);
+  if (!stoneOn()) return t;
+  const el = h('span.stone', { role: 'img', 'aria-label': t });
+  el.style.cssText = '--max:' + o.max + 'px;--n:' + (o.n || stoneWidth(t)) + ';--rest:' + (o.rest || 0) + 'px;--min:' + (o.min || 0) + 'px';
+  for (const c of t) { const i = /\d/.test(c) ? h('i') : h('i.dot', c); if (/\d/.test(c)) i.style.setProperty('--d', c); el.append(i); }
+  return el;
+}

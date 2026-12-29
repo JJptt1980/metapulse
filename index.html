@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <script>
 /* 版本號：發布新版時改這裡。版本檢查會比對線上 index.html 的這一行。 */
-window.APP_VERSION = '0.9.139';
+window.APP_VERSION = '0.9.140';
 /* 載入失敗時不要只剩空白：記下錯誤，8 秒後程式還沒啟動就顯示原因與「重新載入」 */
 (function(){var errs=[];
 addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href))errs.push('載入失敗：'+(t.src||t.href).split('/').slice(-2).join('/'));else errs.push((e.message||'程式檔載入失敗（網路或舊快取）')+(e.filename?'（'+e.filename.split('/').pop().split('?')[0]+':'+e.lineno+'）':''))},true);
@@ -375,6 +375,108 @@ button:active:not(:disabled){transform:scale(.97)}
 details.dev>summary::after{display:none}
 .sheet.tall{height:90vh;height:90dvh}   /* 記一餐：固定高度，切分頁不跳 */
 .sheet .foot{box-shadow:0 -10px 14px -10px rgba(0,0,0,.25)}   /* 底部按鈕和上面捲動的內容分清楚 */
+/* v0.9.140 陶瓷浮雕（data-pal="relief"）：凸起＝左上亮、右下影；凹槽＝相反。字不加陰影、不加反光（使用者 12-29 定案）。
+   深色的變數寫兩份：自己選深色、跟隨系統。陶瓷數字圖每張是 0～9 排成一列 */
+:root[data-pal="relief"]{
+  --bg:#efeeec;--card:#fff;--tx:#232323;--mu:#474747;--ln:#dcdbd8;--soft:#e6ebe9;
+  --ac:#b8400f;--ac-tx:#9c3409;--ac-soft:#f3dcd2;--act:#fff;--warn:#be123c;--on-warn:#fff;--warn-soft:#f6dfe5;--bad:#b42318;--c1:#2a63bb;--c3:#6d35d6;--c4:#0b6a84;
+  --face:linear-gradient(160deg,#fff,#f4f3f1);--well:#edf2f0;--hi:#fff;--lo:#aeaba6;--rim:#fff;--edge:#cbc8c2;--gz1:#e06a35;--gz2:#a5330a;
+  --in:inset 2px 3px 5px rgba(120,125,122,.42),inset 0 0 0 1px rgba(120,125,122,.14),inset -2px -2px 4px #fff,0 1px 0 #fff;--digits:url(assets/porcelain/light.webp)}
+:root[data-pal="relief"][data-theme="dark"]{
+  --bg:#2a2522;--card:#1d1b1a;--tx:#f5f1ea;--mu:#d3cbc0;--ln:#453c35;--soft:#141a19;
+  --ac:#ff925f;--ac-tx:#ff9d6e;--ac-soft:#45302a;--act:#2a1008;--warn:#ff7b95;--on-warn:#2a0a12;--warn-soft:#3d262c;--bad:#ff7b72;color-scheme:dark;--c1:#7aa2ff;--c3:#b69cff;--c4:#4fd1e8;
+  --face:linear-gradient(160deg,#33302e,#131211);--well:#0f1a19;--hi:#3d3632;--lo:#0a0807;--rim:#8f6142;--edge:#6d4027;--gz1:#ffa273;--gz2:#d95f2a;
+  --in:inset 2px 3px 6px #050404,inset 0 0 0 1px rgba(143,97,66,.28),0 1px 0 rgba(143,97,66,.35);--digits:url(assets/porcelain/dark.webp)}
+@media (prefers-color-scheme:dark){:root[data-pal="relief"]:not([data-theme]){
+  --bg:#2a2522;--card:#1d1b1a;--tx:#f5f1ea;--mu:#d3cbc0;--ln:#453c35;--soft:#141a19;
+  --ac:#ff925f;--ac-tx:#ff9d6e;--ac-soft:#45302a;--act:#2a1008;--warn:#ff7b95;--on-warn:#2a0a12;--warn-soft:#3d262c;--bad:#ff7b72;color-scheme:dark;--c1:#7aa2ff;--c3:#b69cff;--c4:#4fd1e8;
+  --face:linear-gradient(160deg,#33302e,#131211);--well:#0f1a19;--hi:#3d3632;--lo:#0a0807;--rim:#8f6142;--edge:#6d4027;--gz1:#ffa273;--gz2:#d95f2a;
+  --in:inset 2px 3px 6px #050404,inset 0 0 0 1px rgba(143,97,66,.28),0 1px 0 rgba(143,97,66,.35);--digits:url(assets/porcelain/dark.webp)}}
+:root[data-pal="relief"]{
+  --up:4px 7px 10px color-mix(in srgb,var(--lo) 90%,transparent),1px 2px 2px color-mix(in srgb,var(--lo) 70%,transparent),-3px -3px 8px var(--hi),inset 0 0 0 1px color-mix(in srgb,var(--edge) 45%,transparent),inset 1px 2px 1px var(--rim),inset -2px -4px 5px color-mix(in srgb,var(--edge) 75%,transparent);
+  --upbig:10px 14px 22px color-mix(in srgb,var(--lo) 85%,transparent),2px 3px 4px color-mix(in srgb,var(--lo) 70%,transparent),-6px -6px 14px var(--hi),inset 0 0 0 1px color-mix(in srgb,var(--edge) 45%,transparent),inset 2px 3px 2px var(--rim),inset -3px -6px 8px color-mix(in srgb,var(--edge) 70%,transparent)}
+/* 凸起：卡片、按鈕 */
+:root[data-pal="relief"] .card{background:var(--face);border-color:transparent;border-radius:26px;padding:14px 15px;margin-bottom:20px;box-shadow:var(--upbig)}
+:root[data-pal="relief"] .card:has(>details:not([open])){padding-top:10px;padding-bottom:10px}
+:root[data-pal="relief"] .card .card{background:none;box-shadow:none;padding:0;margin:0}
+:root[data-pal="relief"] .modal .card{margin:0;box-shadow:none}
+:root[data-pal="relief"] button:where(:not(.link,.sh-x,.updbadge,.photo-x,[data-t])),:root[data-pal="relief"] button.link[style*="border"],:root[data-pal="relief"] .sh-x{background:var(--face);border-color:transparent;border-radius:16px;box-shadow:var(--up)}
+:root[data-pal="relief"] button.link[style*="border"]{border-color:transparent!important}
+:root[data-pal="relief"] .cta-row .ghost.cta{border-color:transparent}
+:root[data-pal="relief"] .sh-x,:root[data-pal="relief"] .pills button{border-radius:99px}
+:root[data-pal="relief"] button.link[style*="border"]{border-radius:22px;min-height:48px!important}
+:root[data-pal="relief"] button.pri{background:linear-gradient(170deg,var(--gz1),var(--gz2));box-shadow:4px 8px 12px var(--lo),-3px -3px 8px var(--hi),inset 0 0 0 1px rgba(90,25,0,.3),inset 0 1.5px 1px rgba(255,255,255,.3),inset 0 -5px 7px rgba(60,12,0,.32)}
+:root[data-pal="relief"] button:where(:not(.link,.updbadge,.photo-x,[data-t])):active:not(:disabled){box-shadow:var(--in)}
+:root[data-pal="relief"] [role=alertdialog] button{box-shadow:none}
+:root[data-pal="relief"] .cta-row{gap:12px;margin-top:14px}
+:root[data-pal="relief"] .cta-row .cta{min-height:54px;border-radius:20px}
+:root[data-pal="relief"] .cta-row.three .cta{padding-left:4px;padding-right:4px}
+:root[data-pal="relief"] #meal-fab{box-shadow:0 8px 16px var(--lo),inset 0 1.5px 1px rgba(255,255,255,.3),inset 0 -5px 7px rgba(60,12,0,.32)}
+/* 凹槽：輸入框、進度條、選中的選項、卡片裡的小格 */
+:root[data-pal="relief"] :is(input:not([type=checkbox],[type=radio],[type=range],.name),select,textarea,.wtile,.kv,.seg){background-color:var(--well);box-shadow:var(--in)}
+:root[data-pal="relief"] .pills{margin:-4px -8px;padding:6px 8px 10px;gap:9px}
+:root[data-pal="relief"] .pills button.on,:root[data-pal="relief"] .quick button.on{background:var(--well);box-shadow:var(--in);color:var(--ac-tx)}
+:root[data-pal="relief"] .updbadge.ok{background:var(--well);box-shadow:var(--in);color:var(--mu)}
+:root[data-pal="relief"] .seg{border-radius:18px;padding:5px}
+:root[data-pal="relief"] .seg button:not(.on){background:none;box-shadow:none}
+:root[data-pal="relief"] :is(.card.tight>div[style*="border-top"],.hero>div:first-child,.well){border-top:0!important;border-radius:20px;padding:10px 14px!important;margin-top:12px!important;background:var(--well);box-shadow:var(--in)}
+:root[data-pal="relief"] .hero>div:first-child{margin-top:0!important}
+:root[data-pal="relief"] :is(.card.tight>div[style*="border-top"],.hero>div:first-child,.well) :is(.mu,.small,.tiny):not(button){color:var(--tx)}
+:root[data-pal="relief"] .bar{height:12px;background:color-mix(in srgb,var(--well) 85%,var(--lo));box-shadow:inset 2px 3px 5px var(--lo),0 1px 0 var(--rim);margin:7px 0 4px}
+:root[data-pal="relief"] .bar i{background:linear-gradient(180deg,var(--gz1),var(--gz2));box-shadow:inset 0 1px 1px rgba(255,255,255,.3),inset 0 -3px 3px rgba(0,0,0,.2)}
+:root[data-pal="relief"] .bar.warn i{background:var(--warn)}
+/* 圓環：溝＋中間凸起的圓盤 */
+:root[data-pal="relief"] .hero{grid-template-columns:minmax(0,1fr) 122px;gap:14px}
+:root[data-pal="relief"] :is(.ring,.fring){border-radius:50%;background:var(--well);box-shadow:var(--in)}
+:root[data-pal="relief"] :is(.ring,.ring svg){width:122px;height:122px}
+:root[data-pal="relief"] .ring svg{filter:drop-shadow(1px 2px 2px var(--lo))}
+:root[data-pal="relief"] .ring svg circle:first-child{stroke:transparent}
+:root[data-pal="relief"] .ring svg circle:last-child{stroke-width:11}
+:root[data-pal="relief"] .ring .c{inset:22px;border-radius:50%;background:var(--face);box-shadow:var(--up)}
+:root[data-pal="relief"] .fring{width:176px!important;flex-basis:176px!important}
+:root[data-pal="relief"] .fring svg{position:relative;filter:drop-shadow(1px 3px 3px color-mix(in srgb,var(--lo) 90%,transparent))}
+:root[data-pal="relief"] .fring>div{inset:32px!important;border-radius:50%;background:var(--face);box-shadow:var(--up)}
+/* 底部分頁：凹槽裡一顆凸起的 */
+:root[data-pal="relief"] nav.tabs{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-top:0;box-shadow:0 -10px 16px var(--bg);padding:4px 10px max(env(safe-area-inset-bottom,0px),8px)}
+:root[data-pal="relief"].native nav.tabs{padding-bottom:max(env(safe-area-inset-bottom,0px),12px)}
+:root[data-pal="relief"] nav.tabs .in{background:var(--well);box-shadow:var(--in);border-radius:32px;padding:6px}
+:root[data-pal="relief"] nav.tabs button{padding:7px 0}
+:root[data-pal="relief"] nav.tabs button.on{background:var(--face);box-shadow:var(--up);border-radius:26px}
+:root[data-pal="relief"] main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+:root[data-pal="relief"] #meal-fab{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+/* 陰影不要被截掉 */
+:root[data-pal="relief"] details.dev>summary,:root[data-pal="relief"] details.dev>summary .grow{overflow:visible}
+:root[data-pal="relief"] details.dev>summary{padding:4px 0}
+/* 螢幕窄或字體放大：圓環、留白、按鈕間距縮小，再窄就讓「／46 點」換到下一行 */
+:root[data-pal="relief"] main .card{container:rcard/inline-size}
+@container rcard (max-width:310px){
+:root[data-pal="relief"] .hero{grid-template-columns:minmax(0,1fr) 100px;gap:10px}
+:root[data-pal="relief"] :is(.ring,.ring svg){width:100px;height:100px}
+:root[data-pal="relief"] .ring .c{inset:17px}
+:root[data-pal="relief"] .hero>div:first-child{padding:10px!important}
+:root[data-pal="relief"] .cta-row{gap:7px}
+:root[data-pal="relief"] .cta-row.three .cta{padding-left:2px;padding-right:2px;gap:2px}
+:root[data-pal="relief"] .cta-row.three .cta svg.i,:root[data-pal="relief"] .cta-row.three .cta .pic{width:15px;height:15px}}
+@container rcard (max-width:265px){
+:root[data-pal="relief"] .hero{grid-template-columns:minmax(0,1fr) 92px;gap:8px}
+:root[data-pal="relief"] :is(.ring,.ring svg){width:92px;height:92px}
+:root[data-pal="relief"] .ring .c{inset:15px}
+:root[data-pal="relief"] .ring .c b{font-size:16px}
+:root[data-pal="relief"] .hero>div:first-child{padding:8px!important}
+:root[data-pal="relief"] .hero>div:first-child>.one:nth-child(2){white-space:normal!important}
+:root[data-pal="relief"] .hero>div:first-child>.one:nth-child(2)>.mu{display:inline-block}
+:root[data-pal="relief"] .hero .stone{--max:56px!important;--rest:0px!important}
+:root[data-pal="relief"] .cta-row{gap:6px}
+:root[data-pal="relief"] .cta-row.three .cta:not(.pri){font-size:13px}
+:root[data-pal="relief"] .cta-row.three .cta:not(.pri) :is(svg.i,.pic){display:none}
+:root[data-pal="relief"] .fring{width:148px!important;flex-basis:148px!important}
+:root[data-pal="relief"] .fring>div{inset:27px!important}
+:root[data-pal="relief"] .fring .stone{--max:30px!important}}
+/* 陶瓷大數字：最大 --max，格子太窄時照寬度縮（--n 是整行有幾個數字高，--rest 是旁邊的字佔的寬） */
+:root[data-pal="relief"] :is(.hero>div:first-child,.well){container-type:inline-size}
+.stone{--h:clamp(var(--min,0px),calc((100cqw - var(--rest,0px))/var(--n)),var(--max));display:inline-flex;align-items:flex-end;vertical-align:bottom}
+.stone i{display:block;height:var(--h);width:calc(var(--h)*.759);margin:0 calc(var(--h)*-.057);background:var(--digits) calc(var(--d)*100%/9) 0/1000% 100%}
+.stone i.dot{width:calc(var(--h)*.2);margin:0;background:none;font:800 calc(var(--h)*.62)/1.45 "JJ Sans",sans-serif;text-align:center}
 </style>
 </head>
 <body>

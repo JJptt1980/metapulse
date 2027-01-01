@@ -474,14 +474,17 @@ details.dev>summary::after{display:none}
 :root[data-pal="relief"] .fring .stone{--max:30px!important}}
 /* 陶瓷大數字：最大 --max，格子太窄時照寬度縮（--n 是整行有幾個數字高，--rest 是旁邊的字佔的寬） */
 :root[data-pal="relief"] :is(.hero>div:first-child,.well){container-type:inline-size}
-.stone{--h:clamp(var(--min,0px),calc((100cqw - var(--rest,0px))/var(--n)),var(--max));display:inline-flex;align-items:baseline;line-height:1;letter-spacing:0;margin:calc(var(--h)*.05) 4px calc(var(--h)*.08) 0}
+.stone{--h:clamp(var(--min,0px),calc((100cqw - var(--rest,0px))/var(--n)),var(--max));display:inline-flex;align-items:flex-end;line-height:0;letter-spacing:0;margin:calc(var(--h)*.05) 4px calc(var(--h)*.08) 0}
 /* 每個 i 的框＝數字本身（不含影子），圖用 ::before 往外多畫一圈影子；--l 是圖裡數字左邊的空白，--w 是數字寬 */
 .stone i{position:relative;flex:none;height:calc(var(--h)*.836);width:calc(var(--w)*var(--h));margin-right:calc(var(--h)*.11)}
 .stone i:last-child{margin-right:0}
 .stone i::before{content:"";position:absolute;left:calc(var(--l)*var(--h)*-1);top:calc(var(--h)*-.042);width:calc(var(--h)*.759);height:var(--h);background:var(--digits) calc(var(--d)*100%/9) 0/1000% 100%}
-.stone u{flex:none;width:calc(var(--w)*var(--h));margin-right:calc(var(--h)*.11);text-align:center;text-decoration:none;font:700 calc(var(--h)*.95)/.8 "JJ Sans",sans-serif;display:flex;justify-content:center}
-.stone u.c{transform:translateY(calc(var(--h)*-.1))}
-.stone u.s{font-size:calc(var(--h)*.86);transform:translateY(calc(var(--h)*-.045))}
+/* 冒號、小數點、斜線用形狀畫、不用字型，手機字體放大或換字型都不會跑位 */
+.stone u{position:relative;flex:none;height:calc(var(--h)*.836);width:calc(var(--w)*var(--h));margin-right:calc(var(--h)*.11);text-decoration:none}
+.stone u::before,.stone u.c::after{content:"";position:absolute;left:50%;bottom:0;width:calc(var(--h)*.16);height:calc(var(--h)*.16);margin-left:calc(var(--h)*-.08);border-radius:50%;background:currentColor}
+.stone u.c::before{bottom:calc(var(--h)*.16)}
+.stone u.c::after{bottom:calc(var(--h)*.52)}
+.stone u.s::before{width:calc(var(--h)*.1);height:100%;margin-left:calc(var(--h)*-.05);border-radius:calc(var(--h)*.03);transform:skewX(-16deg)}
 :root[data-pal="relief"] .one:has(>b>.stone){overflow:visible}
 :root[data-pal="relief"] .fring .stone{margin-right:0}
 :root[data-pal="relief"] .well .stone[aria-label]:not([aria-label*="/"]){margin-left:4px}

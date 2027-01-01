@@ -253,7 +253,7 @@ export function stone(t, o) {
   const el = h('span.stone', { role: 'img', 'aria-label': t });
   el.style.cssText = '--max:' + o.max + 'px;--n:' + (o.n || stoneWidth(t)) + ';--rest:' + (o.rest || 0) + 'px;--min:' + (o.min || 0) + 'px';
   for (const c of t) {
-    const i = INK[c] ? h('i') : h('u' + (c === ':' ? '.c' : c === '/' ? '.s' : ''), c);
+    const i = INK[c] ? h('i') : h('u' + (c === ':' ? '.c' : c === '/' ? '.s' : ''));
     i.style.cssText = '--w:' + inkW(c).toFixed(3) + (INK[c] ? ';--d:' + c + ';--l:' + (INK[c][0] / 286).toFixed(3) : '');
     el.append(i);
   }

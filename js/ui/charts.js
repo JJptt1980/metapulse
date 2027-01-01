@@ -12,6 +12,7 @@ import { localDate } from '../points.js';
 import { targetHours } from '../fasting.js';
 import { sortEntries, onBoard, dn, fromDn, md, wdOf, medAdherence } from '../records.js';
 import { ledgerSeries, activityByDay, allActivity } from '../ledger.js';
+import { moves, sleepText } from '../watch.js';
 import { longTermStatusCard, leanParts, longTermStatus, leanStatus, openJournal } from './fasting.js';
 import { leanSummary, longTermRows } from '../longterm.js';
 import { weightTrendLine, trendAt } from '../adaptive.js';
@@ -365,17 +366,30 @@ export function chartSpecs(pal, range = 'all', bpv = 'all') {
     });
   }
   // 4. 運動消耗
-  const ab = activityByDay(S.activity, S.exercise), ak = from(Object.keys(ab).filter(d => ab[d].hc + ab[d].manual > 0));
+  const mv = moves(S);
+  const ab = activityByDay(mv.auto, mv.manual), ak = from(Object.keys(ab).filter(d => ab[d].hc + ab[d].manual > 0));
   if (ak) {
     const ax = span(ak), g = k => ax.map(d => (ab[d] && ab[d][k] ? Math.round(ab[d][k]) : null));
     sp.push({
       id: 'move', group: 'more', screenOnly: true, title: '運動消耗', dates: ax,
-      note: '每天運動消耗的熱量（估算）。「手機／手錶」是 Health Connect 讀到的，「自己記的」是在「飲食運動」頁手動加的。手錶通常會高估，所以加回的點數只算 75%。',
+      note: '每天運動消耗的熱量（估算）。「手機／手錶」是自動讀到的，「自己記的」是手動加、而且手錶沒算到的部分。手錶通常會高估，所以加回的點數只算 75%。',
       extra: i => (ab[ax[i]] ? ['加回 ' + p1(ab[ax[i]].refund) + ' 點'] : ['這天沒有運動記錄']),
       cfg: { type: 'bar', data: { labels: ax.map(md), datasets: [{ label: '手機／手錶', data: g('hc'), backgroundColor: wc }, { label: '自己記的', data: g('manual'), backgroundColor: c3 }] },
         options: sopt({ stacked: true, beginAtZero: true }) },
     });
   }
+  // 手錶：睡眠、步數、心跳
+  const byWatch = {}; for (const w of S.watch || []) byWatch[w.date] = w;
+  const wChart = (id, title, k, note, data, extra, opt = {}) => {
+    const ks = from(Object.keys(byWatch).filter(d => byWatch[d][k] != null)); if (!ks) return;
+    const ax = span(ks);
+    sp.push({ id, group: 'more', screenOnly: true, title, dates: ax, note, label: () => title,
+      extra: i => (byWatch[ax[i]] && byWatch[ax[i]][k] != null ? [extra(byWatch[ax[i]])] : ['這天沒有資料']),
+      cfg: { type: 'bar', data: { labels: ax.map(md), datasets: [{ label: title, data: ax.map(d => (byWatch[d] && byWatch[d][k] != null ? data(byWatch[d]) : null)), backgroundColor: wc, borderRadius: 3 }] }, options: sopt(opt) } });
+  };
+  wChart('sleep', '睡眠', 'sleep', '手錶量到的睡眠時數（估算），算在起床那一天。', w => +(w.sleep / 60).toFixed(2), w => sleepText(w.sleep) + (w.sleepFrom && w.sleepTo ? '（' + w.sleepFrom + ' → ' + w.sleepTo + '）' : ''), { beginAtZero: true });
+  wChart('steps', '步數', 'steps', '手錶算到的每天步數。沒戴手錶的時候不會算到。', w => w.steps, w => w.steps.toLocaleString('en-US') + ' 步', { beginAtZero: true });
+  wChart('hr', '心跳範圍', 'hrMin', '每天一根：下面是最低、上面是最高心跳（次/分）。手錶量的是估算，只用來看變化。', w => [w.hrMin, w.hrMax != null ? w.hrMax : w.hrMin], w => '最低 ' + w.hrMin + (w.hrAvg != null ? '・平均 ' + w.hrAvg : '') + (w.hrMax != null ? '・最高 ' + w.hrMax : ''));
   // 5. 用藥準時率（每週）
   const medFirst = [...(S.medLog || []).map(x => x.date), ...dsAll.map(e => e.date), ...(P2.meds || []).map(m => m && m.since).filter(Boolean)].sort()[0];
   const wks = medFirst ? medAdherence(P2.meds, S.medLog, S.entries, cut && cut > medFirst ? cut : medFirst, yday, P2.weekStart === 'sun' ? 'sun' : 'mon') : [];
@@ -670,7 +684,7 @@ async function drawCharts(root) {
   root.append(aiCard(range, bpv), list);
   const pal = chartDefaults();
   let ltSp = null;
-  const more = [], moreDraw = [], moreD = fold('chart-more', h('div.grow', h('h2', { style: { margin: 0 } }, '飲食・運動・用藥'), h('div.mu.small.one', { style: { marginTop: '2px' } }, '點數存摺、進食時間、營養素、運動、用藥記錄')), more);
+  const more = [], moreDraw = [], moreD = fold('chart-more', h('div.grow', h('h2', { style: { margin: 0 } }, '飲食・運動・用藥'), h('div.mu.small.one', { style: { marginTop: '2px' } }, '點數、運動、睡眠、用藥')), more);
   moreD.dataset.chart = 1;
   const late = [];   // 血壓放最後
   for (const sp of byOrder(chartSpecs(pal, range, bpv))) {

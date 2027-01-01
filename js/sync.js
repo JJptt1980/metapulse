@@ -2,9 +2,10 @@
  * - 各種記錄依 id 合併：兩邊都有同一筆時，用整份比較新（ts 較大）的那邊
  * - 刪除過的記錄記在 deleted { id: 刪除時間 }，合併後不會再冒出來
  * - 個人資料、設定：用比較新的那份
- * - 運動消耗依日期合併 */
+ * - 運動消耗依日期合併
+ * - 手錶（watch）一天會更新好幾次：同一天看每筆自己的 ts，比較新的贏 */
 
-export const COLS = ['entries', 'meals', 'foodLibrary', 'fasts', 'medLog', 'exercise', 'symptoms', 'labs', 'periods'];
+export const COLS = ['entries', 'meals', 'foodLibrary', 'fasts', 'medLog', 'exercise', 'symptoms', 'labs', 'periods', 'watch'];
 const PRUNE_DAYS = 180;
 
 export function idsOf(S) {
@@ -37,7 +38,10 @@ export function mergeStates(a, b, now = Date.now()) {
   for (const c of COLS) {
     const m = new Map();
     for (const x of older[c] || []) if (x && x.id != null) m.set(String(x.id), x);
-    for (const x of newer[c] || []) if (x && x.id != null) m.set(String(x.id), x);
+    for (const x of newer[c] || []) if (x && x.id != null) {
+      const y = c === 'watch' ? m.get(String(x.id)) : null;
+      if (!y || (+x.ts || 0) >= (+y.ts || 0)) m.set(String(x.id), x);
+    }
     for (const id of Object.keys(deleted)) m.delete(id);
     out[c] = [...m.values()];
   }

@@ -5,9 +5,10 @@
  * 今天一定算（今日剩餘）；整天都在斷食記錄裡的日子算「有記錄、吃 0 點」。 */
 import { BUDGET } from './config.js';
 import { localDate, addDays, roundTo } from './points.js';
+import { moves } from './watch.js';
 
-/** Health Connect 的每日運動消耗＋手動記的運動 */
-export const allActivity = S => [...(S.activity || []), ...(S.exercise || [])];
+/** 每天的自動消耗（手錶優先，沒有才用 Health Connect）＋手動記的運動；手錶算過的不重複加（watch.js moves） */
+export const allActivity = S => { const m = moves(S); return [...m.auto, ...m.manual]; };
 
 export const WEEK_MODES = [['roll', '最近 7 天（滾動）'], ['sun', '每週日開始'], ['mon', '每週一開始']];
 

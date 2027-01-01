@@ -4,6 +4,7 @@
  * 注意：同網域（github.io 帳號網域）的 localStorage 是共用的，這裡只讀寫上面兩個鍵（與 -undo 等衍生鍵）。 */
 import { normalizeLab } from './labs.js';
 import { normalizePeriod } from './periods.js';
+import { normalizeWatch } from './watch.js';
 
 export const KEY = 'metapulse-v1';
 export const LOCAL_KEY = 'metapulse-local';
@@ -32,7 +33,7 @@ export function defaultState() {
   return {
     schema: SCHEMA, ts: 0,
     profile: defaultProfile(),
-    entries: [], meals: [], foodLibrary: [], fasts: [], activity: [], medLog: [], exercise: [], symptoms: [], labs: [], periods: [], deleted: {},
+    entries: [], meals: [], foodLibrary: [], fasts: [], activity: [], medLog: [], exercise: [], symptoms: [], labs: [], periods: [], watch: [], deleted: {},
     prefs: { fastMode: 'PURE_DYNAMIC', strictPlan: '16:8', windowStart: '12:00', mealThresholds: { kcal: 800, carb: 100 }, longTermAlpha: 0.05, weekStart: 'roll', meds: [] },
   };
 }
@@ -110,12 +111,13 @@ export function normalizeState(p) {
     meals: (Array.isArray(p.meals) ? p.meals : []).map(normalizeMeal).filter(Boolean),
     foodLibrary: (Array.isArray(p.foodLibrary) ? p.foodLibrary : []).map(normalizeFood).filter(Boolean),
     fasts: Array.isArray(p.fasts) ? p.fasts.filter(f => f && f.start) : [],
-    activity: (Array.isArray(p.activity) ? p.activity : []).filter(a => a && /^\d{4}-\d{2}-\d{2}$/.test(a.date)).map(a => ({ date: a.date, kcal: num(a.kcal), src: str(a.src) })),
+    activity: (Array.isArray(p.activity) ? p.activity : []).filter(a => a && /^\d{4}-\d{2}-\d{2}$/.test(a.date)).map(a => ({ date: a.date, kcal: num(a.kcal), src: str(a.src), ...(a.edited ? { edited: true, hc: num(a.hc) } : {}) })),
     medLog: (Array.isArray(p.medLog) ? p.medLog : []).filter(x => x && x.id && x.med && /^\d{4}-\d{2}-\d{2}$/.test(x.date)).map(x => ({ id: str(x.id), med: str(x.med), date: x.date, at: str(x.at) })),
     exercise: (Array.isArray(p.exercise) ? p.exercise : []).filter(x => x && x.id && /^\d{4}-\d{2}-\d{2}$/.test(x.date)).map(x => ({ id: str(x.id), date: x.date, at: str(x.at), type: str(x.type), minutes: num(x.minutes), kcal: num(x.kcal) })),
     symptoms: (Array.isArray(p.symptoms) ? p.symptoms : []).map(normalizeSymptom).filter(Boolean),
     labs: (Array.isArray(p.labs) ? p.labs : []).map(normalizeLab).filter(Boolean),
     periods: (Array.isArray(p.periods) ? p.periods : []).map(normalizePeriod).filter(Boolean),
+    watch: (Array.isArray(p.watch) ? p.watch : []).map(normalizeWatch).filter(Boolean),
     prefs: Object.assign(d.prefs, p.prefs || {}),
     deleted: p.deleted && typeof p.deleted === 'object' ? { ...p.deleted } : {},
   };

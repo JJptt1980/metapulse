@@ -8,6 +8,7 @@ import { moveTip } from './pace.js';
 import { localDate } from '../points.js';
 import { md, wdOf } from '../records.js';
 import { editActivity, restoreActivity } from '../health.js';
+import { moves } from '../watch.js';
 
 const MET = Object.fromEntries(EXERCISES.map(([id, , m]) => [id, m]));
 const NAME = Object.fromEntries(EXERCISES.map(([id, n]) => [id, n]));
@@ -15,22 +16,27 @@ const pts = kcal => kcal * BUDGET.exerciseRefund / BUDGET.kcalPerPoint;
 export const estKcal = (type, minutes, kg) => Math.round((MET[type] || 4) * (kg || 70) * (minutes || 0) / 60);
 const hm = iso => { const d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
+/** 手動運動加幾點；有戴手錶的時間手錶算過了，不再加 */
+const gain = x => (x.seen && !(x.kcal > 0) ? h('span.mu.small', { style: { flex: '0 0 auto' } }, '手錶已算')
+  : h('span.pts.num', { style: { color: 'var(--ac-tx)' } }, '+' + fmtPts(pts(x.kcal)), h('span.mu.tiny', ' 點')));
+
 export function exerciseCard(bare = false) {
   const today = localDate(new Date());
-  const mine = (S.exercise || []).filter(x => x.date === today).sort((a, b) => (a.at < b.at ? -1 : 1));
-  const watch = (S.activity || []).filter(a => a.date === today).reduce((a, x) => a + (+x.kcal || 0), 0);
+  const mv = moves(S);
+  const mine = mv.manual.filter(x => x.date === today).sort((a, b) => (a.at < b.at ? -1 : 1));
+  const auto = mv.auto.filter(a => a.date === today), watch = auto.reduce((a, x) => a + (+x.kcal || 0), 0), by = auto.some(a => a.watch) ? '手錶' : 'Health Connect';
   const kcal = watch + mine.reduce((a, x) => a + x.kcal, 0);
   const parts = [];
-  if (watch) parts.push('自動匯入 ' + Math.round(watch) + ' 大卡');
-  if (mine.length) parts.push(mine.length === 1 ? (NAME[mine[0].type] || '運動').replace(/（.*）/, '') + ' ' + mine[0].minutes + ' 分' : '手動 ' + mine.length + ' 筆');
+  if (watch) parts.push((by === '手錶' ? '手錶 ' + Math.round(watch) : '自動匯入 ' + Math.round(watch) + ' 大卡'));
+  const add = mine.filter(x => !x.seen || x.kcal > 0);      // 手錶全算過的不列進「加幾點」
+  if (add.length) parts.push(add.length === 1 ? (NAME[add[0].type] || '運動').replace(/（.*）/, '') + ' ' + add[0].minutes + ' 分' : '手動 ' + add.length + ' 筆');
   const sum = kcal ? '今日運動 +' + fmtPts(pts(kcal)) + ' 點（' + parts.join('＋') + '）' : '今天還沒有運動記錄';
   const list = h('div.list', { style: { marginTop: '6px' } });
-  for (const x of mine) list.append(h('div.it', { onclick: () => openExercise(x) },
-    h('div.grow', h('div.one', NAME[x.type] || '運動'), h('div.mu.tiny.num', hm(x.at) + ' · ' + x.minutes + ' 分鐘 · ' + x.kcal + ' 大卡')),
-    h('span.pts.num', { style: { color: 'var(--ac-tx)' } }, '+' + fmtPts(pts(x.kcal)), h('span.mu.tiny', ' 點'))));
-  if (watch) list.append(h('div.mu.tiny.one', { style: { marginTop: '6px' } }, 'Health Connect 自動匯入：今天 ' + Math.round(watch) + ' 大卡，+' + fmtPts(pts(watch)) + ' 點'));
+  for (const x of mine) list.append(h('div.it', { onclick: () => openExercise(S.exercise.find(y => y.id === x.id)) },
+    h('div.grow', h('div.one', NAME[x.type] || '運動'), h('div.mu.tiny.num', hm(x.at) + ' · ' + x.minutes + ' 分鐘 · ' + x.full + ' 大卡')), gain(x)));
+  if (watch) list.append(h('div.mu.tiny.one', { style: { marginTop: '6px' } }, by + ' 自動匯入：今天 ' + Math.round(watch) + ' 大卡，+' + fmtPts(pts(watch)) + ' 點'));
   const hint = !mine.length && !watch ? h('div.mu.small.one', '打球、走路都能記，換成可多吃的點數') : null;
-  const logLink = (S.exercise || []).length || (S.activity || []).length ? h('button.link.small', { type: 'button', onclick: () => openExerciseLog() }, '運動記錄 ›') : null;
+  const logLink = mv.manual.length || mv.auto.length ? h('button.link.small', { type: 'button', onclick: () => openExerciseLog() }, '運動記錄 ›') : null;
   const sc = strengthCount(S.exercise, today), goal = SAFETY.strengthGoal;
   const head = h('div.row.between.grow', { style: { gap: '10px' } }, h('div.small.one', { style: { fontWeight: 600 } }, sum),
     h('span.tiny.num', { style: { flex: '0 0 auto', color: sc >= goal ? 'var(--ac-tx)' : 'var(--mu)', fontWeight: 600 } }, '肌力 ' + sc + '/' + goal));
@@ -98,9 +104,10 @@ export function openExercise(entry, onDone) {
 export function openExerciseLog() {
   openSheet(sh => {
     sh.append(h('div.sheet-h', h('b', '運動記錄'), h('button.link', { type: 'button', onclick: () => closeSheet() }, '關閉')));
+    const mv = moves(S);
     const rows = [
-      ...(S.exercise || []).map(x => ({ date: x.date, key: x.at || x.date, x })),
-      ...(S.activity || []).map(a => ({ date: a.date, key: a.date + 'T99', a })),
+      ...mv.manual.map(x => ({ date: x.date, key: x.at || x.date, x })),
+      ...mv.auto.map(a => ({ date: a.date, key: a.date + 'T99', a })),
     ].sort((p, q) => (p.key < q.key ? -1 : p.key > q.key ? 1 : 0));
     const list = h('div.list');
     let last = '';
@@ -108,20 +115,19 @@ export function openExerciseLog() {
       if (r.date !== last) { last = r.date; list.append(h('div.mu.tiny.one', { style: { margin: '10px 0 2px', fontWeight: 600 } }, md(r.date) + '（週' + wdOf(r.date) + '）')); }
       if (r.x) {
         const x = r.x;
-        list.append(h('div.it', { onclick: () => openExercise(x, openExerciseLog) },
-          h('div.grow', h('div.one', NAME[x.type] || '運動'), h('div.mu.tiny.num.one', (x.at ? hm(x.at) + ' · ' : '') + x.minutes + ' 分鐘 · ' + x.kcal + ' 大卡')),
-          h('span.pts.num', { style: { color: 'var(--ac-tx)' } }, '+' + fmtPts(pts(x.kcal)), h('span.mu.tiny', ' 點'))));
+        list.append(h('div.it', { onclick: () => openExercise(S.exercise.find(y => y.id === x.id), openExerciseLog) },
+          h('div.grow', h('div.one', NAME[x.type] || '運動'), h('div.mu.tiny.num.one', (x.at ? hm(x.at) + ' · ' : '') + x.minutes + ' 分鐘 · ' + x.full + ' 大卡')), gain(x)));
       } else {
         const a = r.a, off = a.edited && !(a.kcal > 0);
-        list.append(h('div.it', { onclick: () => openActivity(a) },
-          h('div.grow', h('div.one', '自動匯入（Health Connect）'), h('div.mu.tiny.num.one', off ? '已設成不算（原本 ' + Math.round(a.hc || 0) + ' 大卡）' : Math.round(a.kcal) + ' 大卡' + (a.edited ? '・改過（原本 ' + Math.round(a.hc || 0) + '）' : ''))),
+        list.append(h('div.it', a.watch ? { style: { cursor: 'default' } } : { onclick: () => openActivity(a) },
+          h('div.grow', h('div.one', a.watch ? '手錶' : '自動匯入（Health Connect）'), h('div.mu.tiny.num.one', off ? '已設成不算（原本 ' + Math.round(a.hc || 0) + ' 大卡）' : Math.round(a.kcal) + ' 大卡' + (a.edited ? '・改過（原本 ' + Math.round(a.hc || 0) + '）' : ''))),
           h('span.pts.num', { style: { color: off ? 'var(--mu)' : 'var(--ac-tx)' } }, '+' + fmtPts(pts(a.kcal || 0)), h('span.mu.tiny', ' 點'))));
       }
     }
     if (!rows.length) list.append(h('div.empty', '還沒有運動記錄'));
     sh.append(list,
       h('button.ghost.full', { type: 'button', style: { marginTop: '12px' }, onclick: () => openExercise(null, openExerciseLog) }, '補記運動'),
-      tip('點一筆就能修改日期、時間、分鐘、大卡或刪除。自動匯入的數字可以改大卡數，或設成「不算」（例如算太多、或跟手動記的重複）；改過的那天，之後 Health Connect 同步不會蓋回去，按「恢復原本的數字」才會再照 Health Connect。'));
+      tip('有手錶資料的那天以手錶為準：你記的運動會留著，但戴著手錶的時間手錶算過了，只加沒戴的部分。點一筆就能修改日期、時間、分鐘、大卡或刪除。自動匯入的數字可以改大卡數，或設成「不算」（例如算太多、或跟手動記的重複）；改過的那天，之後 Health Connect 同步不會蓋回去，按「恢復原本的數字」才會再照 Health Connect。'));
     requestAnimationFrame(() => { sh.scrollTop = sh.scrollHeight; });
   });
 }

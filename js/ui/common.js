@@ -242,12 +242,20 @@ export const val = el => { const v = parseFloat(el.value); return Number.isFinit
 /** 大數字：色系選「陶瓷浮雕」時用陶瓷數字圖，其他色系照原本的字。
  *  o.max 最大高度；o.n 整行共幾個字高寬、o.rest 旁邊文字的寬度，格子太窄時照這兩個縮小，但不小於 o.min */
 export const stoneOn = () => document.documentElement.getAttribute('data-pal') === 'relief';
-export const stoneWidth = t => [...String(t)].reduce((s, c) => s + (/\d/.test(c) ? 0.645 : 0.2), 0);
+// 每個數字在圖裡的左右邊界（一格寬 217、高 286），照實際寬度排，「1」兩邊才不會空一塊
+const INK = [[16, 183], [53, 146], [19, 178], [20, 178], [13, 184], [18, 180], [17, 180], [19, 177], [20, 178], [17, 181]];
+const SEP = { '/': 0.36, '.': 0.2, ':': 0.3 };
+const inkW = c => INK[c] ? (INK[c][1] - INK[c][0]) / 286 : SEP[c] || 0.3;
+export const stoneWidth = t => [...String(t)].reduce((s, c) => s + inkW(c) + 0.11, 0);
 export function stone(t, o) {
   t = String(t);
   if (!stoneOn()) return t;
   const el = h('span.stone', { role: 'img', 'aria-label': t });
   el.style.cssText = '--max:' + o.max + 'px;--n:' + (o.n || stoneWidth(t)) + ';--rest:' + (o.rest || 0) + 'px;--min:' + (o.min || 0) + 'px';
-  for (const c of t) { const i = /\d/.test(c) ? h('i') : h('i.dot', c); if (/\d/.test(c)) i.style.setProperty('--d', c); el.append(i); }
+  for (const c of t) {
+    const i = INK[c] ? h('i') : h('u' + (c === ':' ? '.c' : c === '/' ? '.s' : ''));
+    i.style.cssText = '--w:' + inkW(c).toFixed(3) + (INK[c] ? ';--d:' + c + ';--l:' + (INK[c][0] / 286).toFixed(3) : '');
+    el.append(i);
+  }
   return el;
 }

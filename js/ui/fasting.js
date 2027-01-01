@@ -179,7 +179,7 @@ export function fastingCard() {
   // 圓環放左邊、時間和身體狀態放右邊，用滿整個寬度（v0.9.72）
   const ringEl = fastRing(f.hours, totalH, shift, st.index, [
     h('span.tiny', { style: { fontWeight: 600, color: over ? 'var(--warn)' : 'var(--mu)' } }, over ? '已超過' : '還剩'),
-    h('b.num', { style: { fontSize: '30px', color: over ? 'var(--warn)' : 'var(--tx)' } }, stone(clock(e.left), { max: 35 })),
+    h('b.num', { style: { fontSize: '30px', color: over ? 'var(--warn)' : 'var(--tx)' } }, stone(clock(e.left), { max: 32 })),
     h('b.num', { style: { fontSize: '15px', color: 'var(--ac-tx)', marginTop: '1px' } }, pct + '%')]);
   card.append(h('div.row', { style: { gap: '14px', marginTop: '4px', alignItems: 'center' } }, ringEl,
     h('div.grow', { style: { lineHeight: 1.35 } },

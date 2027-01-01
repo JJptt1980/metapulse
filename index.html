@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <script>
 /* 版本號：發布新版時改這裡。版本檢查會比對線上 index.html 的這一行。 */
-window.APP_VERSION = '0.9.141';
+window.APP_VERSION = '0.9.142';
 /* 載入失敗時不要只剩空白：記下錯誤，8 秒後程式還沒啟動就顯示原因與「重新載入」 */
 (function(){var errs=[];
 addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href))errs.push('載入失敗：'+(t.src||t.href).split('/').slice(-2).join('/'));else errs.push((e.message||'程式檔載入失敗（網路或舊快取）')+(e.filename?'（'+e.filename.split('/').pop().split('?')[0]+':'+e.lineno+'）':''))},true);
@@ -474,9 +474,17 @@ details.dev>summary::after{display:none}
 :root[data-pal="relief"] .fring .stone{--max:30px!important}}
 /* 陶瓷大數字：最大 --max，格子太窄時照寬度縮（--n 是整行有幾個數字高，--rest 是旁邊的字佔的寬） */
 :root[data-pal="relief"] :is(.hero>div:first-child,.well){container-type:inline-size}
-.stone{--h:clamp(var(--min,0px),calc((100cqw - var(--rest,0px))/var(--n)),var(--max));display:inline-flex;align-items:flex-end;vertical-align:bottom}
-.stone i{display:block;height:var(--h);width:calc(var(--h)*.759);margin:0 calc(var(--h)*-.057);background:var(--digits) calc(var(--d)*100%/9) 0/1000% 100%}
-.stone i.dot{width:calc(var(--h)*.2);margin:0;background:none;font:800 calc(var(--h)*.62)/1.45 "JJ Sans",sans-serif;text-align:center}
+.stone{--h:clamp(var(--min,0px),calc((100cqw - var(--rest,0px))/var(--n)),var(--max));display:inline-flex;align-items:baseline;line-height:1;letter-spacing:0;margin:calc(var(--h)*.05) 4px calc(var(--h)*.08) 0}
+/* 每個 i 的框＝數字本身（不含影子），圖用 ::before 往外多畫一圈影子；--l 是圖裡數字左邊的空白，--w 是數字寬 */
+.stone i{position:relative;flex:none;height:calc(var(--h)*.836);width:calc(var(--w)*var(--h));margin-right:calc(var(--h)*.11)}
+.stone i:last-child{margin-right:0}
+.stone i::before{content:"";position:absolute;left:calc(var(--l)*var(--h)*-1);top:calc(var(--h)*-.042);width:calc(var(--h)*.759);height:var(--h);background:var(--digits) calc(var(--d)*100%/9) 0/1000% 100%}
+.stone u{flex:none;width:calc(var(--w)*var(--h));margin-right:calc(var(--h)*.11);text-align:center;text-decoration:none;font:700 calc(var(--h)*.95)/.8 "JJ Sans",sans-serif;display:flex;justify-content:center}
+.stone u.c{transform:translateY(calc(var(--h)*-.1))}
+.stone u.s{font-size:calc(var(--h)*.86);transform:translateY(calc(var(--h)*-.045))}
+:root[data-pal="relief"] .one:has(>b>.stone){overflow:visible}
+:root[data-pal="relief"] .fring .stone{margin-right:0}
+:root[data-pal="relief"] .well .stone[aria-label]:not([aria-label*="/"]){margin-left:4px}
 </style>
 </head>
 <body>

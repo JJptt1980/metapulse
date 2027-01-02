@@ -91,7 +91,7 @@ test('自動匯入：只匯入 Omron 量測、不動運動消耗；第二次沒�
   assert.equal(p2.add.length + p2.merge.length, 0);
 });
 
-test('自動匯入：預設開啟、10 分鐘內不重讀、關掉就不讀', () => {
+test('自動匯入：預設開啟、剛讀過不重讀、關掉就不讀', () => {
   const now = 1_800_000_000_000;
   assert.equal(autoDue({}, now), true);
   assert.equal(autoDue({ hcAutoAt: now - AUTO_GAP + 1000 }, now), false);

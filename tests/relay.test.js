@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deriveKeys, seal, open, chunk, collect, pruneParts, snapOf, diffState, snapAdd } from '../js/relaycore.js';
+import { deriveKeys, seal, open, chunk, collect, pruneParts, snapOf, diffState, snapAdd, bodyDiff, allPrivate } from '../js/relaycore.js';
 import { mergeStates } from '../js/sync.js';
 
 test('同一個密碼推出同樣的金鑰和頻道，不同密碼不一樣', async () => {
@@ -55,4 +55,24 @@ test('收到差異合併進來：不會刪掉自己的記錄；記進快照後�
   const snap = snapAdd(snapOf(mine), d);
   const after = diffState({ ...mine, entries: m.entries }, snap);
   assert.equal(after, null);
+});
+
+test('新的體重、血壓、體脂只送一次；改過再送；舊的、沒量測的不送', () => {
+  const now = new Date(2026, 0, 10, 8).getTime();
+  const S = { entries: [{ id: 1, date: '2026-01-10', wt: 80 }, { id: 2, date: '2026-01-09', sys: 120 }, { id: 3, date: '2026-01-10', dose: 5 }, { id: 4, date: '2025-12-01', wt: 90 }] };
+  const a = bodyDiff(S, undefined, now);
+  assert.deepEqual(a.entries.map(x => x.id), [1, 2]);
+  assert.equal(bodyDiff(S, a.sent, now).entries.length, 0);
+  S.entries[0] = { date: '2026-01-10', id: 1, sys: 0, note: '', wt: 80 };
+  assert.equal(bodyDiff(S, a.sent, now).entries.length, 0);   // 只是欄位重排
+  S.entries[0].fat = 25; S.entries.push({ id: 5, date: '2026-01-10', fat: 24 });
+  assert.deepEqual(bodyDiff(S, a.sent, now).entries.map(x => x.id), [1, 5]);
+});
+
+test('只有自己 Tailscale 裡的收發站才直接送，混到公開的就不送', () => {
+  assert.equal(allPrivate(['https://my-mac.example.ts.net:8446/relay']), true);
+  assert.equal(allPrivate(['https://ntfy.envs.net']), false);
+  assert.equal(allPrivate(['https://my-mac.example.ts.net', 'https://ntfy.envs.net']), false);
+  assert.equal(allPrivate(['https://ts.net.evil.com']), false);
+  assert.equal(allPrivate([]), false);
 });

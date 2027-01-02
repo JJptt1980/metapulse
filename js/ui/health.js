@@ -6,7 +6,7 @@ import { latestText } from '../records.js';
 import { isNative, healthPlugin, diagnose, readHealth, buildRecords, planHealth, autoDue, autoPlan, readHealthQuiet } from '../health.js';
 
 
-/** 打開 App、切回 App 時自動匯入 Omron 的新量測（只在 APK；10 分鐘內不重讀；設定可關） */
+/** 打開 App、切回 App 時自動匯入 Omron 的新量測（只在 APK；1 分鐘內不重讀；設定可關） */
 let autoBusy = false;
 export async function autoHealth() {
   if (autoBusy || !isNative() || !healthPlugin() || !autoDue(L)) return;

@@ -29,7 +29,7 @@ export async function relayEnable(pass, hosts) {
   const k = await deriveKeys(pass);
   if (R().eatsTopic !== k.topic) R().eatsSent = {};      // 換了密碼＝換了頻道，用餐時間重新送
   R().eatsTopic = k.topic;
-  Object.assign(R(), { on: true, key: k.keyB64, topic: k.topic, hosts: hosts && hosts.length ? hosts : R().hosts, out: R().out || [], since: {} });
+  Object.assign(R(), { on: true, key: k.keyB64, topic: k.topic, hosts: hosts && hosts.length ? hosts : R().hosts, out: R().out || [], since: {}, body: {} });
   dev();
   if (!R().snap) R().snap = snapOf(S);
   commitLocal(); emit(); relayPoll();
@@ -54,12 +54,15 @@ export async function relayBody() {
   const b = bodyDiff(S, R().body);
   if (!b.entries.length) return;
   bodyBusy = true;
-  try { await putOut({ ts: +S.ts || 0, entries: b.entries }); R().body = b.sent; commitLocal(); emit(); }
+  try { await putOut({ ts: +S.ts || 0, entries: b.entries }); R().body = b.sent; R().bodyAt = Date.now(); commitLocal(); emit(); }
   catch (e) { console.error('relay body', e); }
   finally { bodyBusy = false; }
   relayFlush();
   bodySoon();   // 加密時又存了新的：再看一次，沒有就停
 }
+
+/** 設定畫面用：體重、血壓、體脂現在會不會自動傳、上次什麼時候送出 */
+export const bodyInfo = () => ({ on: relayOn() && allPrivate(relayHosts()), at: R().bodyAt || 0 });
 
 /** 把上次同步後改到的記錄放進待送清單 */
 let busy = false;

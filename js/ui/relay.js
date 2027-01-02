@@ -2,7 +2,7 @@
 import { h, toast, tip, hm } from './common.js';
 import { localDate } from '../points.js';
 import { md } from '../records.js';
-import { relayOn, relayEnable, relayDisable, relaySetHosts, relayHosts, relayPoll, relayFlush, pendingCount, onRelay, DEFAULT_HOSTS, eatsHosts, setEats, eatsInfo } from '../relay.js';
+import { relayOn, relayEnable, relayDisable, relaySetHosts, relayHosts, relayPoll, relayFlush, pendingCount, onRelay, DEFAULT_HOSTS, eatsHosts, setEats, eatsInfo, bodyInfo } from '../relay.js';
 
 export function relayPart() {
   const sum = h('span');
@@ -24,11 +24,13 @@ export function relayPart() {
     } else {
       const hosts = h('textarea', { rows: 3, style: { width: '100%', fontSize: '13px' } });
       hosts.value = relayHosts().join('\n');
-      const mine = eatsHosts().length > 0, ei = eatsInfo();
+      const mine = eatsHosts().length > 0, ei = eatsInfo(), bi = bodyInfo();
+      const last = (at, no) => h('span.mu.small.num', { style: { flex: '0 0 auto' } }, at ? '上次 ' + md(localDate(new Date(at))) + ' ' + hm(at) : no);
+      if (bi.on) body.append(h('div.row', { style: { gap: '10px', minHeight: '36px', alignItems: 'center' } }, h('span.grow.one', '體重、血壓自動傳給 Mac'), last(bi.at, '等新量測')));
       const eat = h('input', { type: 'checkbox', checked: ei.on, style: { width: '22px', height: '22px', flex: '0 0 auto' }, onchange: () => { toast(eat.checked ? '已打開，開始傳給 Mac' : '已關閉，不再傳'); setEats(eat.checked); } });
-      if (mine) body.append(h('label.row', { style: { gap: '10px', minHeight: '44px', alignItems: 'center', cursor: 'pointer' } }, eat, h('span.grow.one', '用餐時間傳給 Mac'),
-        ei.on ? h('span.mu.small.num', { style: { flex: '0 0 auto' } }, ei.at ? '上次 ' + md(localDate(new Date(ei.at))) + ' ' + hm(ei.at) : '還沒傳到') : null),
-        tip('只傳吃東西的時間和食物名稱，不傳熱量、照片、體重。先在手機上加密，只送到你自己的私人網路主機（網址結尾是 .ts.net），不經過公開轉信站。第一次傳最近 60 天，之後只傳新增、改過或刪掉的。Mac 沒開時會等下次再傳；關掉再打開，會全部重傳一次。'));
+      if (mine) body.append(h('label.row', { style: { gap: '10px', minHeight: '44px', alignItems: 'center', cursor: 'pointer' } }, eat, h('span.grow.one', '用餐時間也傳給 Mac'),
+        ei.on ? last(ei.at, '還沒傳到') : null),
+        tip('體重、體脂、血壓：有新的就自動傳，不用打開開關。用餐時間：打開開關才傳，只有時間和食物名稱，沒有熱量和照片。都先在手機上加密，只送到你自己的私人網路主機（網址結尾是 .ts.net），不經過公開轉信站。用餐時間第一次傳最近 60 天，之後只傳新增、改過或刪掉的。Mac 沒開時會等下次再傳；用餐時間關掉再打開，會全部重傳一次。'));
       body.append(
         h('div.grid2', h('button.ghost', { type: 'button', onclick: async () => { await relayFlush(); await relayPoll(); toast('已收送一次'); } }, '立即收送'),
           h('button.ghost', { type: 'button', onclick: () => { relayDisable(); toast('已關閉備案同步'); } }, '關閉')),

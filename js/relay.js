@@ -10,6 +10,7 @@ import { normalizeState } from './storage.js';
 import { mergeStates, sameData, COLS } from './sync.js';
 import { onDrive, linked } from './drive.js';
 import { deriveKeys, seal, open, chunk, collect, pruneParts, snapOf, diffState, snapAdd, bodyDiff, allPrivate } from './relaycore.js';
+import { isMine, sendEats } from './eats.js';
 
 export const DEFAULT_HOSTS = ['https://ntfy.envs.net', 'https://ntfy.adminforge.de'];
 const KEEP = 12 * 3600000, EVERY = 2 * 60000;
@@ -26,6 +27,8 @@ const emit = () => subs.forEach(f => { try { f(); } catch (e) { console.error(e)
 /** 開啟：從密碼推金鑰和頻道（密碼不存），快照從現在開始算 */
 export async function relayEnable(pass, hosts) {
   const k = await deriveKeys(pass);
+  if (R().eatsTopic !== k.topic) R().eatsSent = {};      // 換了密碼＝換了頻道，用餐時間重新送
+  R().eatsTopic = k.topic;
   Object.assign(R(), { on: true, key: k.keyB64, topic: k.topic, hosts: hosts && hosts.length ? hosts : R().hosts, out: R().out || [], since: {} });
   dev();
   if (!R().snap) R().snap = snapOf(S);
@@ -95,6 +98,34 @@ export async function relayFlush() {
   } finally { flushing = false; if (flushAgain) { flushAgain = false; relayFlush(); } }
 }
 
+/* 用餐時間傳給自己的 Mac（eats.js）：跟 Drive 有沒有連無關；使用者在設定打開才送 */
+export const eatsHosts = () => relayHosts().filter(isMine);
+export const eatsOn = () => !!(relayOn() && R().eats && eatsHosts().length);
+/** 打開時全部重送一次：Mac 那邊的資料不見了，關掉再打開就會補齊 */
+export function setEats(on) {
+  R().eats = !!on;
+  if (on) for (const m of Object.values(R().eatsSent || {})) for (const id of Object.keys(m)) m[id] = '';
+  commitLocal(); emit();
+  return on ? relayEats() : Promise.resolve();
+}
+export const eatsInfo = () => ({ on: !!R().eats, at: R().eatsAt || 0 });
+let eating = false;
+export async function relayEats() {
+  if (!eatsOn() || eating) return;
+  eating = true;
+  const { topic, key } = R();
+  try {
+    const done = await sendEats({ meals: S.meals, sent: R().eatsSent, hosts: eatsHosts(), key, dev: dev(),
+      post: async (h, body) => {
+        const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+        try { return (await fetch(h + '/' + topic, { method: 'POST', body, signal: c.signal })).ok; } catch (e) { return false; }   // Mac 沒開：下次再送
+        finally { clearTimeout(t); }
+      } });
+    if (Object.keys(done).length && R().topic === topic) { R().eatsSent = { ...R().eatsSent, ...done }; R().eatsAt = Date.now(); commitLocal(); emit(); }
+  } catch (e) { console.error('relay eats', e); }
+  finally { eating = false; }
+}
+
 /** 收：每台都收、用編號去重複；湊齊就解密合併 */
 let polling = false;
 export async function relayPoll() {
@@ -127,6 +158,7 @@ export async function relayPoll() {
     for (const s of full) {
       try {
         const d = await open(s, r.key);
+        if (d.eats) continue;      // 另一支手機送給 Mac 的用餐時間，手機不用收
         const merged = normalizeState(mergeStates(JSON.parse(JSON.stringify(S)), { meals: [], deleted: {}, ...d }));
         merged.ts = Math.max(+S.ts || 0, +d.ts || 0);
         if (!sameData(merged, S)) replaceState(merged, true);
@@ -158,8 +190,12 @@ export function initRelay() {
     if (ev === 'pushed' || ev === 'synced') { R().snap = snapOf(S); commitLocal(); }
     if (ev === 'push-failed' || ev === 'need-auth') queueSoon(500);
   });
+  let et = null;
+  onChange(() => { if (eatsOn()) { clearTimeout(et); et = setTimeout(relayEats, 3000); } });
+  setTimeout(relayEats, 5000);
+  setInterval(relayEats, EVERY);
   setInterval(relayPoll, EVERY);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) relayPoll(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { relayPoll(); relayEats(); } });
   setTimeout(relayPoll, 3000);
   bodySoon(3000);   // 上次還沒送就被關掉的，打開時補送
 }

@@ -138,7 +138,7 @@ export async function readHealth(days) {
 
 /* 自動匯入 Omron（打開 App、切回 App 時）：只讀已經允許的項目，不跳權限視窗；只匯入量測，不動運動消耗 */
 export const AUTO_TYPES = ['weight', 'bodyFat', 'bloodPressure', 'basalCalories', 'heartRate'];
-export const AUTO_GAP = 10 * 60 * 1000;   // 最多每 10 分鐘讀一次
+export const AUTO_GAP = 60 * 1000;   // 最多每 1 分鐘讀一次（只讀這支手機裡的資料，量完切回來就要看得到）
 
 /** 現在要不要自動讀（純函數） */
 export function autoDue(L, now = Date.now()) {

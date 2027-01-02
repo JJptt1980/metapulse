@@ -3,12 +3,13 @@
  * - 待送清單（每塊一個編號），所有轉信站同時送；哪台失敗就每 2 分鐘補送那台，最多 12 小時
  * - 收的時候每台都收、用編號去重複，切塊的湊齊了才解密合併
  * - 不送診斷；伺服器只看得到亂碼，頻道名也是從密碼推出來的
+ * - 收發站在自己的 Tailscale 裡時：新的體重、血壓、體脂一存進來就送，不等 Google Drive
  * 只動 metapulse-local（L.relay*），不碰別的 localStorage key */
 import { S, L, commitLocal, replaceState, onChange } from './state.js';
 import { normalizeState } from './storage.js';
 import { mergeStates, sameData, COLS } from './sync.js';
 import { onDrive, linked } from './drive.js';
-import { deriveKeys, seal, open, chunk, collect, pruneParts, snapOf, diffState, snapAdd } from './relaycore.js';
+import { deriveKeys, seal, open, chunk, collect, pruneParts, snapOf, diffState, snapAdd, bodyDiff, allPrivate } from './relaycore.js';
 
 export const DEFAULT_HOSTS = ['https://ntfy.envs.net', 'https://ntfy.adminforge.de'];
 const KEEP = 12 * 3600000, EVERY = 2 * 60000;
@@ -36,6 +37,27 @@ export function relayDisable() {
 }
 export function relaySetHosts(list) { R().hosts = list; commitLocal(); emit(); }
 
+/** 加密、切塊，放進待送清單 */
+async function putOut(d) {
+  const id = dev() + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const parts = chunk(id, dev(), await seal(d, R().key)), now = Date.now();
+  R().out = (R().out || []).filter(x => now - x.t < KEEP).concat(parts.map((body, i) => ({ k: id + '.' + i, t: now, body, ok: {} }))).slice(-500);
+}
+
+/** 新的體重、血壓、體脂：馬上送，不管 Drive 成不成功（沒連 Drive 時本來就每次修改都送，不用這條） */
+let bodyBusy = false;
+export async function relayBody() {
+  if (!relayOn() || !linked() || bodyBusy || !allPrivate(relayHosts())) return;
+  const b = bodyDiff(S, R().body);
+  if (!b.entries.length) return;
+  bodyBusy = true;
+  try { await putOut({ ts: +S.ts || 0, entries: b.entries }); R().body = b.sent; commitLocal(); emit(); }
+  catch (e) { console.error('relay body', e); }
+  finally { bodyBusy = false; }
+  relayFlush();
+  bodySoon();   // 加密時又存了新的：再看一次，沒有就停
+}
+
 /** 把上次同步後改到的記錄放進待送清單 */
 let busy = false;
 export async function relayQueue() {
@@ -44,20 +66,19 @@ export async function relayQueue() {
   try {
     const d = diffState(S, R().snap);
     if (!d) return;
-    const id = dev() + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    const parts = chunk(id, dev(), await seal(d, R().key));
-    const now = Date.now();
-    R().out = (R().out || []).filter(x => now - x.t < KEEP).concat(parts.map((body, i) => ({ k: id + '.' + i, t: now, body, ok: {} }))).slice(-500);
-    R().snap = snapOf(S);
+    const snap = snapOf(S);
+    await putOut(d);
+    R().snap = snap;
     commitLocal(); emit();
   } catch (e) { console.error('relay queue', e); }
   finally { busy = false; }
   relayFlush();
 }
 
-let flushing = false;
+let flushing = false, flushAgain = false;
 export async function relayFlush() {
-  if (!relayOn() || flushing) return;
+  if (!relayOn()) return;
+  if (flushing) { flushAgain = true; return; }   // 正在送：送完馬上再送一輪，不用等 2 分鐘
   const hosts = relayHosts(), now = Date.now();
   const box = (R().out || []).filter(x => now - x.t < KEEP);
   if (!box.length) { if ((R().out || []).length) { R().out = []; commitLocal(); emit(); } return; }
@@ -71,7 +92,7 @@ export async function relayFlush() {
     })));
     R().out = (R().out || []).filter(y => Date.now() - y.t < KEEP && !hosts.every(h => y.ok && y.ok[h]));
     commitLocal(); emit();
-  } finally { flushing = false; }
+  } finally { flushing = false; if (flushAgain) { flushAgain = false; relayFlush(); } }
 }
 
 /** 收：每台都收、用編號去重複；湊齊就解密合併 */
@@ -116,6 +137,7 @@ export async function relayPoll() {
         if (d.profile) got.profile = S.profile;
         if (d.prefs) got.prefs = S.prefs;
         r.snap = snapAdd(r.snap || {}, got);
+        if (got.entries) r.body = { ...(r.body || {}), ...bodyDiff({ entries: got.entries }, {}).sent };   // 收到的不再送回去
       } catch (e) { console.error('relay open', e); }   // 密碼不同或內容壞掉：略過
     }
     commitLocal(); emit();
@@ -125,7 +147,10 @@ export async function relayPoll() {
 /* ---------- 什麼時候送 ---------- */
 let qt = null;
 const queueSoon = (ms = 2000) => { clearTimeout(qt); qt = setTimeout(relayQueue, ms); };
+let bt = null;
+const bodySoon = (ms = 200) => { clearTimeout(bt); bt = setTimeout(relayBody, ms); };
 export function initRelay() {
+  onChange(() => bodySoon());
   // 沒連 Drive：每次修改都走轉信站；有連 Drive：Drive 存成功就更新快照，存失敗才走轉信站
   onChange(ev => { if (relayOn() && (!ev || !ev.remote) && !linked()) queueSoon(); });
   onDrive((t, ev) => {
@@ -136,4 +161,5 @@ export function initRelay() {
   setInterval(relayPoll, EVERY);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) relayPoll(); });
   setTimeout(relayPoll, 3000);
+  bodySoon(3000);   // 上次還沒送就被關掉的，打開時補送
 }

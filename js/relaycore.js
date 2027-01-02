@@ -88,6 +88,24 @@ export function diffState(S, snap) {
   if (snap.prefs !== hash(JSON.stringify(S.prefs || {}))) { d.prefs = S.prefs; any = true; }
   return any ? d : null;
 }
+/* 只比量測的數字和時間：欄位順序、備註變了不算改過 */
+const BODY = ['date', 'time', 'wt', 'sys', 'dia', 'pul', 'fat', 'mus', 'vis', 'bage', 'bmr'];
+/** 還沒送過的量測（體重、血壓、體脂）：只看最近 7 天，已送過的記在 sent { id: 雜湊 }。
+ * 回傳 { entries: 要送的, sent: 送完後的新記號 }（純函數，不改傳進來的東西） */
+export function bodyDiff(S, sent, now = Date.now()) {
+  const t = new Date(now - 7 * 864e5), cut = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+  const old = sent || {}, out = { entries: [], sent: {} };
+  for (const e of S.entries || []) {
+    if (!e || e.id == null || !(e.date >= cut) || !(e.wt > 0 || e.sys > 0 || e.fat > 0)) continue;
+    const k = String(e.id), v = hash(BODY.map(f => e[f] || 0).join('|'));
+    if (old[k] !== v) out.entries.push(e);
+    out.sent[k] = v;
+  }
+  return out;
+}
+/** 收發站是不是全都在自己的 Tailscale 裡（公開的轉信站不算） */
+export const allPrivate = hosts => hosts.length > 0 && hosts.every(h => { try { return new URL(h).hostname.endsWith('.ts.net'); } catch (e) { return false; } });
+
 /** 收到別台的差異後，把那些記錄記進快照（下次就不會再送回去） */
 export function snapAdd(snap, d) {
   const s = snapOf({ ...d, profile: d.profile || {}, prefs: d.prefs || {} });
